@@ -11,7 +11,8 @@ from generate_cmake_presets import patterns
 
 RUNNERS = {
     "linux": (("ubuntu-24.04", "x64"),),
-    "macos": (("macos-15", "arm64"), ("macos-15-intel", "x64")),
+    # macOS CI is paused until runner usage and billing limits are resolved.
+    # "macos": (("macos-15", "arm64"), ("macos-15-intel", "x64")),
 }
 LINUX_COMPILERS = {"clang": ("clang-19", "clang++-19"), "gcc": ("gcc-14", "g++-14")}
 

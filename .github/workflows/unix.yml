@@ -1,4 +1,4 @@
-name: Linux and macOS CMake and Tests
+name: Linux CMake and Tests
 
 on:
   push:

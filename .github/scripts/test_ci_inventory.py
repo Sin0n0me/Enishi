@@ -79,16 +79,23 @@ class MacSdkSetupTests(unittest.TestCase):
 
 
 class MatrixTests(unittest.TestCase):
-    def test_macos_vulkan_builds_cover_both_architectures_and_configurations(self):
-        builds = [entry for entry in matrix()["include"] if entry["os"] == "macos"]
-        self.assertEqual(len(builds), 4)
-        self.assertEqual({(entry["arch"], entry["config"]) for entry in builds},
-                         {("x64", "Debug"), ("x64", "Release"),
-                          ("arm64", "Debug"), ("arm64", "Release")})
-        for entry in builds:
-            self.assertEqual(entry["backend"], "vulkan")
-            self.assertEqual(entry["compiler"], "clang")
-            self.assertEqual(entry["runner"], "macos-15-intel" if entry["arch"] == "x64" else "macos-15")
+    def test_macos_jobs_are_paused_in_all_ci_matrices(self):
+        for standalone in (False, True):
+            for tests in (False, True):
+                with self.subTest(standalone=standalone, tests=tests):
+                    entries = matrix(standalone=standalone, tests=tests)["include"]
+                    self.assertTrue(entries)
+                    for entry in entries:
+                        self.assertEqual(entry["os"], "linux")
+                        self.assertEqual(entry["runner"], "ubuntu-24.04")
+
+    def test_linux_build_combinations_remain_complete(self):
+        builds = matrix()["include"]
+        expected = {(backend, compiler, config) for backend in ("opengl", "vulkan")
+                    for compiler in ("clang", "gcc") for config in ("Debug", "Release")}
+        self.assertEqual(len(builds), len(expected))
+        self.assertEqual({(entry["backend"], entry["compiler"], entry["config"])
+                          for entry in builds}, expected)
 
     def test_gpu_tests_keep_the_same_build_configuration(self):
         builds = matrix()["include"]
