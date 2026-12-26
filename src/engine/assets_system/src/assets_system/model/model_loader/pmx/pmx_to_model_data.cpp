@@ -2,7 +2,7 @@
 #include "conversion/materials.h"
 #include "conversion/physics.h"
 #include "conversion/values.h"
-#include "pmx_model_loader.h"
+#include "pmx_validation.h"
 #include "pmx_runtime_support.h"
 #include <algorithm>
 #include <cstdint>
@@ -250,7 +250,7 @@ namespace enishi::assets_system {
 
     foundation::Result<types::AssetModelData, AssetError> PMXToModelData::to_model_data(
         const std::filesystem::path& path, const PMXData& data, IAssetLoader* texture_loader) {
-        auto valid = PMXModelLoader::validate(data);
+        auto valid = pmx::validate(data);
         if (valid.is_err()) {
             return std::move(valid).take_err();
         }

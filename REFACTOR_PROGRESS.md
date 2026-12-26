@@ -40,3 +40,4 @@ GRAPH-01（追加）：MSVC /O2、重複辺あり、総ノード262144で毎回�
 SHELL-03（中・COMPLETED）：MSVC /analyze:only の12翻訳単位中 ShellConnection::receive の既存 C6262 を解消。16 KiB のスタック配列からのコピーを廃止し、接続の pending に直接受信。受信した接続はバッファ容量を保持する。TEMP/enishi-refactor-shell の loop.exe で無入力、最大長の分割受信、後続フレーム、切断を前後とも確認。シェル2単位の再解析で警告なし。Windows 全体再ビルドと CTest 35/35成功（50.05秒）。Unix 専用 test_shell_relay.py を cmd で誤実行し printf が失敗。CI 指定の test_shell_terminal_windows.py で入出力、リサイズ、割り込み、終了が成功。
 VERIFY-01（継続）：Linux の PMX・bone_layers は共通化後も成功。WSL の全体ビルドは旧プロセス終了を確認し、セッション21879で再開。前回は実装と検証の進展あり、停滞0回。
 API-01（中・COMPLETED、15ヘッダーを変更前と照合し属性以外一致。Windows 全体ビルドと35/35成功、82.05秒。Linux の新 enishi-shell も PTY とパイプで成功）：GCC が警告する void 返却の virtual 関数16宣言の無効な属性のみ除去。戻り値がある宣言を保持し、差分比較と再ビルドで検証する。
+PMX-02（高・COMPLETED、5検証ブロックの処理と文字列順序は旧版と一致。Windows 全体ビルドと PMX・bone_layer・physics_runtime の3/3成功）：検証を pmx_validation.h/.cpp に独立させて loader への逆依存を解消。公開 validate とエラー順序を保ち、PMX・ボーンのテストで照合する。
