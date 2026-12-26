@@ -12,7 +12,7 @@
 | GRAPH-01 | COMPLETED | foundation/algorithm/resolve_dependencies.cpp の重複辺検出で、既に構築中の隣接リストの末尾を利用。ノードごとの一時ハッシュ集合を除去。入力順で successor を追加する不変条件を明記。MSVC 19.52 Release、ICU 74.2 の foundation_runtime_tests が変更前後で成功。連続・非連続の重複辺を同時に含む回帰ケースでも成功。 |
 | MODULE-01 | COMPLETED | src/CMakeLists.txt のエンジン登録を一覧化し renderer の二重初期化要求を削除。cmake -P で旧・新の登録先10件と初回初期化順が一致。Windows 実プロジェクトの生成と enishi_engine.exe のリンクに成功。 |
 | WEB-01 | NOT_APPLICABLE（ユーザー訂正） | WebAssembly・JavaScript・TypeScript の導入、移行、ブラウザ検証は今回の要件・完了条件から除外する。既存の Rust ブリッジは C++ に静的リンクするネイティブ実装として検証する。 |
-| VERIFY-01 | 高・VERIFYING | Windows MSVC Debug、Linux GCC Release、個別試験と静的解析。Windows Python 3.12 で CI inventory 12成功・Unix 限定3件スキップ、チェック対象の実ビルドで35件の登録、実行ファイルと関連引数を確認。 |
+| VERIFY-01 | 高・COMPLETED | Windows MSVC Debug、Linux GCC Release、個別試験と静的解析。Windows Python 3.12 で CI inventory 12成功・Unix 限定3件スキップ、チェック対象の実ビルドで35件の登録、実行ファイルと関連引数を確認。 |
 
 BUILD-01 の比較には一時ディレクトリの言語非依存 CMake プロジェクトから enishi_compile_hlsl_shaders を呼び出し、前後の別ディレクトリで `cmake --build <dir> --target shaders` を実行した。実行ファイル・モデル表示の検証はこの比較に含まれない。
 
@@ -56,7 +56,7 @@ VMD-02（高・COMPLETED、Windows 35/35成功、90.10秒）：MSVC /O2 の5万�
 - assets_system は読み取り・検証・変換、model_controller は組み立て、animation・ik_system・skinning_system・physics・collider は時系列、骨、物理、判定を扱う。core には登録や更新時の協調を残す。PMX の検証と VMD の順序処理はデータから独立に呼べる。
 - renderer はバックエンドのリソースと描画、render_pass はパス構築と実行、effect は効果の状態、platform_impl はウィンドウや OS 入出力。debug はログと再生支援。renderer/common の内容は変換、アップロードとリソースアクセスに限定。
 - ui、bypass_shell、script は操作、端末中継、言語実行を分担。Windows build.ninja の生成依存は platform_impl → ui → bypass_shell → platform_impl_shell で止まり、最後のターゲットに UI への辺はない。test_support は共通の失敗報告、tests は登録、cmake は構成を担当。
-- git ls-files で自前の engine/*/src 以下の C++ ヘッダー、C++・Objective-C++ 実装を集計し、引用符付き include の相対参照切れは0件。最もファイル数の多い VRM と core の animation は各17件。ファイル数のみを理由とする再配置はしていない。
+- git ls-files で自前の engine/*/src 以下の C++ ヘッダー、C++・Objective-C++ 実装を集計し、引用符付き include の相対参照切れは0件。83e8e39 時点で VRM と core の animation は各17件。ファイル数のみを理由とする再配置はしていない。
 
 ## 変更の対応表
 
@@ -68,9 +68,19 @@ VMD-02（高・COMPLETED、Windows 35/35成功、90.10秒）：MSVC /O2 の5万�
 | 描画・物理 | D3D11-VIEW-01 29b5f69、GL-TEST-01 5eeabc7、GL-TEST-02 96b89cc、API-01 d5d2515、PHYSICS-01 936f420、PHYSICS-02 9c221e8 |
 | 対象訂正 | WEB-01 53559eb |
 
-VERIFY-01 の再開先は Windows の TEMP/enishi-refactor-app-msvc-ninja と WSL の ~/.cache/enishi-refactor-validation/app。Windows は cmake --build 後に ctest --output-on-failure --no-tests=error -j 2 と check_test_inventory.py --config Debug --scope core。WSL は同様に Release で X11 が必要な crack_render_tests と opengl_shadow_tests のみ除外し、EGL は実行。Linux 1394 と MSVC /analyze:only 43604 の終了を確認し、VMD-02 以後の変更分を再検証する。前回区分は進展、停滞0回。
 EVENT-01（中・COMPLETED、Windows 全体再ビルドと physics_runtime_tests・bone_layer_tests 2/2成功。クリックの除外、ハンドル欠落、キネマティックの除外、Bullet 適用を追加検証）：イベント・ECS の選択と、対象ボーンの剛体に対する物理適用を分離し、クリック時だけフィルターと結果表示を適用。
 
 INPUT-02（中・COMPLETED、MSVC Debug 全体35/35成功、105.47秒。TEMP/enishi-pointer-check でヒット対象外、UI取得時、ドラッグの開始・終了回数、フォーカス喪失、再押下、クリック抑止を確認。非表示ウィンドウでキャプチャ警告があり、OSによる取得成功は未確認。MSVC 解析と抽出ペアの clang-format 検査成功）：SDL3WindowPointer が押下・ドラッグ判定と通知を所有。ウィンドウと入力への参照はイベント処理中のみ借用。
 
 PHYSICS-03（中・COMPLETED、MSVC 再ビルドと physics_runtime_tests・bone_layer_tests 成功、該当翻訳単位の /analyze:only で診断0件）：sleeping_tests の MSVC C6262（22956バイト）に対応。大きな衝突ディスパッチャーを unique_ptr で確保し、ワールドとの破棄順を保持。
+
+## 最終照合（VERIFY-01）
+
+実装の比較範囲は d493077..ee0c72b。対応表の続きは VMD-02 8af3f0f、EVENT-01 0278e2a、INPUT-02 539c579、PHYSICS-03 ee0c72b。個別項目の初期失敗と中間結果は上記に残した。各変更は該当機能の検証後に統合構成で確認した。
+
+- §11 構成・責務。git ls-tree -r --name-only で追跡項目1151→1178、ファイルの直接の親316→322。追加した6か所は src/application/input、engine 下の cmake/shaders、assets_system の pmx/conversion、bypass_shell の protocol、renderer/tests/opengl/support、script/bridge/src/value。既存の親ディレクトリの消滅なし。git diff --shortstat は記録込み107ファイル、1979行追加・1512行削除。engine/*/src の869件で引用符付き相対 include 切れ0。shadow_map_pass_constructor.cpp は従来から別名の shadow_map_render_pass_constructor.h に対応。ファイル名のみの変更は見送った。
+- §11 互換性・安全性。既存の公開シグネチャ、C ABI、シェーダー名、端末フレーム形式を維持。入力コールバックの寿命、失敗時の伝播、同時刻キー順、剛体の選択を上記個別検証で確認した。不要な公開リンクを整理し、見かけ上の循環はターゲットを分けて照合した。新規の依存追加なし。
+- Windows MSVC 19.52 x64 Debug DirectX。TEMP/enishi-refactor-app-msvc-ninja で cmake --build <dir> --parallel 4、ctest --test-dir <dir> --output-on-failure --no-tests=error -j 2 が35/35成功。最後のテスト専用変更後に --target physics_runtime_tests と -R "physics_runtime_tests|bone_layer_tests" が2/2成功。Ninja のコンパイル引数を用いた cl /analyze:only で変更実装28単位、VMD 再解析3単位、末尾のイベント・入力・テスト5単位を確認（再検査の重複あり）。C6262 は修正後再解析で消失。抽出したイベント物理・SDL ポインター実装とヘッダーに clang-format --dry-run -Werror、全差分に git diff --check 成功。
+- WSL GCC 15 Release OpenGL。~/.cache/enishi-refactor-validation/app に cmake -S src -B <dir> -DFETCHCONTENT_UPDATES_DISCONNECTED=ON -DFETCHCONTENT_FULLY_DISCONNECTED=ON、cmake --build <dir> --parallel 6 成功。python3 -B .github/scripts/check_test_inventory.py <dir> --scope desktop --backend opengl --config Release で38件確認。LIBGL_ALWAYS_SOFTWARE=1 EGL_PLATFORM=surfaceless ctest --test-dir <dir> --output-on-failure --no-tests=error -E "^(crack_render_tests|opengl_shadow_tests)$" -j 2 が36/36成功（67.88秒）。最終の物理テスト変更を含む。EGL の shadow、skinning、crack 描画成功。
+- §11 適用範囲。通常の Linux X11 2件はユーザー指定で CI に委ね、macOS CI は停止指定。push せず、リモート結果は未確認。SDL の実キャプチャと実モデルの目視、全OS・全バックエンドでの操作は保証範囲外。ネイティブの型検証はコンパイラ、Rust は上記 Cargo、Python は実行検証を使用。外部 Musubu の既存警告は残る。変更前の完全な全構成ビルド記録はなく、機能別の前後比較と統合結果を併用した。性能は上記3種の比較に限定し、アプリ全体の起動時間、最大メモリ、生成物サイズの改善は主張しない。
+- §11 最終状態。適用項目はすべて COMPLETED、WEB-01 のみユーザー訂正で NOT_APPLICABLE。最新の進展は入力とイベントの分離、テストの警告除去、両環境での回帰確認。停滞0回。実行中の処理・次のローカル実装・許可待ちなし。
