@@ -3,6 +3,7 @@
 #include <debug/log/logger.h>
 #include <platform/window/common_settings.h>
 #include <string_view>
+#include <utility>
 #include <sub_system/ui/interface_ui.h>
 #if defined(_WIN32)
 #include "sdl_desktop_windows.h"
@@ -51,9 +52,23 @@ namespace enishi::platform_impl {
         return SDL_HITTEST_NORMAL;
     }
 
+    void SDL3Window::refresh_mouse_position(void) {
+        float mouse_x = 0.0f;
+        float mouse_y = 0.0f;
+        // Motion events stop outside the window; tracking must still notice the cursor leaving.
+        SDL_GetGlobalMouseState(&mouse_x, &mouse_y);
+        this->input.on_mouse_move(
+            {static_cast<std::int32_t>(mouse_x), static_cast<std::int32_t>(mouse_y)});
+    }
+
+    void SDL3Window::set_model_drag_handler(
+        std::function<bool(types::ClientMousePosition)> begin, std::function<void()> end) {
+        this->pointer.set_model_drag_handler(std::move(begin), std::move(end));
+    }
+
     void SDL3Window::set_interactive_hit_test(
         std::function<bool(types::ClientMousePosition)> hit_test) {
-        this->interactive_hit_test = std::move(hit_test);
+        this->pointer.set_interactive_hit_test(std::move(hit_test));
     }
 
     void SDL3Window::set_ui(
@@ -371,7 +386,8 @@ namespace enishi::platform_impl {
             const bool capture_keyboard = ui != nullptr && ui->wants_capture_keyboard();
             const bool capture_mouse = ui != nullptr && ui->wants_capture_mouse();
 
-            if (this->handle_model_pointer(event, capture_mouse)) {
+            if (this->pointer.handle_model_pointer(
+                    event, capture_mouse, *this, this->input, this->position)) {
                 continue;
             }
             switch (event.type) {

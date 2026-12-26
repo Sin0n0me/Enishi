@@ -70,3 +70,5 @@ VMD-02（高・COMPLETED、Windows 35/35成功、90.10秒）：MSVC /O2 の5万�
 
 VERIFY-01 の再開先は Windows の TEMP/enishi-refactor-app-msvc-ninja と WSL の ~/.cache/enishi-refactor-validation/app。Windows は cmake --build 後に ctest --output-on-failure --no-tests=error -j 2 と check_test_inventory.py --config Debug --scope core。WSL は同様に Release で X11 が必要な crack_render_tests と opengl_shadow_tests のみ除外し、EGL は実行。Linux 1394 と MSVC /analyze:only 43604 の終了を確認し、VMD-02 以後の変更分を再検証する。前回区分は進展、停滞0回。
 EVENT-01（中・COMPLETED、Windows 全体再ビルドと physics_runtime_tests・bone_layer_tests 2/2成功。クリックの除外、ハンドル欠落、キネマティックの除外、Bullet 適用を追加検証）：イベント・ECS の選択と、対象ボーンの剛体に対する物理適用を分離し、クリック時だけフィルターと結果表示を適用。
+
+INPUT-02（中・COMPLETED、MSVC Debug 全体35/35成功、105.47秒。TEMP/enishi-pointer-check でヒット対象外、UI取得時、ドラッグの開始・終了回数、フォーカス喪失、再押下、クリック抑止を確認。非表示ウィンドウでキャプチャ警告があり、OSによる取得成功は未確認。MSVC 解析と抽出ペアの clang-format 検査成功）：SDL3WindowPointer が押下・ドラッグ判定と通知を所有。ウィンドウと入力への参照はイベント処理中のみ借用。
