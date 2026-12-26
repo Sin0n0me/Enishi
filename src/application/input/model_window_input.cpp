@@ -16,8 +16,8 @@ namespace enishi {
                     system->end_model_drag();
                 }
             });
-        window.set_interactive_hit_test([weak = std::weak_ptr<core::ModelClickSystem>(
-                                                   clicks)](types::ClientMousePosition cursor) {
+        window.set_interactive_hit_test([weak = std::weak_ptr<core::ModelClickSystem>(clicks)](
+                                            types::ClientMousePosition cursor) {
             const auto system = weak.lock();
             return system != nullptr && system->pick(cursor).has_value();
         });

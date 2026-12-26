@@ -10,7 +10,7 @@
 | INPUT-01 | 高・VERIFYING | Application.cpp 内のドラッグ・ヒットテスト登録を application/input/model_window_input に分離。CMake の実行ファイルに追加。関数抽出前後の登録順・弱参照キャプチャ・本体の一致を確認。実アプリビルドはローカルの Clang 18 で C++23 機能検査に失敗、VS 2026 プリセットでもコンパイラ検出で構成失敗。対応環境でビルド・入力検証が必要。 |
 | SHELL-01 | 高・COMPLETED | ESH1 のフレーム生成・解析を bypass_shell/protocol に移し、接続の寿命・排他・I/O は ShellConnection に残した。VS 2026 開発環境で Ninja と MSVC による単体プロジェクトの構成・ビルドが変更前後とも成功。生成したライブラリにリンクしたプローブでバイナリの完全一致、全分割位置、連続フレーム、不正ヘッダー・種別・長さ、0・上限・上限超過を確認。 |
 | GRAPH-01 | COMPLETED | foundation/algorithm/resolve_dependencies.cpp の重複辺検出で、既に構築中の隣接リストの末尾を利用。ノードごとの一時ハッシュ集合を除去。入力順で successor を追加する不変条件を明記。MSVC 19.52 Release、ICU 74.2 の foundation_runtime_tests が変更前後で成功。連続・非連続の重複辺を同時に含む回帰ケースでも成功。 |
-| MODULE-01 | VERIFYING | src/CMakeLists.txt のエンジン登録を一覧化し renderer の二重初期化要求を削除。cmake -P で旧・新の登録先10件と初回初期化順が一致。実プロジェクトの生成・リンクを VERIFY-01 で追跡。 |
+| MODULE-01 | COMPLETED | src/CMakeLists.txt のエンジン登録を一覧化し renderer の二重初期化要求を削除。cmake -P で旧・新の登録先10件と初回初期化順が一致。Windows 実プロジェクトの生成と enishi_engine.exe のリンクに成功。 |
 | WEB-01 | NOT_APPLICABLE（親リポジトリの JS/TS 移行） | git ls-files で js/jsx/ts/tsx/mjs/cjs/mts/cts および html/vue/svelte は0件。script/bridge は外部 Musubu クレートを使うネイティブ staticlib。親リポジトリには移行元の JS/TS モジュールがない。 |
 | VERIFY-01 | 高・PENDING | ビルド、適用対象のテスト・静的解析の基準と変更後の結果を比較する。Windows の Python 実行エイリアスは起動できず、Windows の py ランチャーも既定の Python を検出できなかった。今回の CI inventory は未実行。全体照合は各ドメインの監査後。 |
 
@@ -23,3 +23,6 @@ ASSET-BUILD-01：Windows 全体構成で assets_system が libs ディレクト�
 MODEL-01：model_controller.cpp の未使用の make_wall は、追跡ソースで定義が唯一の参照で、公開宣言がなく、生成したデータも破棄していたため削除。Windows ビルドでコンパイル・リンクを検証中。
 DOMAIN-02：追跡中の src/engine/*/src の C/C++ と Objective-C++ の include を23プロジェクト別に集計した。ui→bypass_shell→platform_impl→ui はディレクトリ名で見た辺であり、シェルの実リンク対象 platform_impl_shell は独立しており UI にリンクしていない。engine_types の model_data.h と handle_mapper.h は foundation を直接公開ヘッダーで参照していたが CMake で未宣言。engine_types のみリンクする外部 CMake プローブで修正前の C1083 (foundation/str/str.h) を再現。既存 foundation を PUBLIC に指定後、MSVC Release で同じプログラムがコンパイル・リンク・実行成功。
 MODEL-DEPS-01：model_controller は公開 API に component、platform、engine_types、foundation、GLM を使用し、実装のログは debug に依存する。インターフェース経由で呼ぶ assets_system と、参照のない animation、skinning_system、ik_system、physics の公開リンクを除去。Release の独立プロジェクトで model_controller だけをリンクし、ModelController の構築と空のモデル一覧取得が成功。Windows CI inventory は15件中12件成功、Unix 専用3件スキップ。Windows のシェル中継テストでパイプ、端末、リサイズ、割り込み、終了を確認した。
+VERIFY-01（Windows）：MSVC 19.52 / x64 / DirectX 11 / Debug で全体ビルド成功。Windows SDK の同名の icuuc.lib が選ばれた初回のリンク失敗は、検証用 CMake キャッシュにヘッダーと同一の vcpkg ICU 74.2 の Debug/Release ライブラリを明示して解消。ctest --output-on-failure --no-tests=error は34/34成功（61.58秒）。Release の tools/test_all.py --suite shell_parser --suite effect も2スイート成功。clang-format 18 を新設 C++ 4ファイルに適用し各ファイルの --dry-run --Werror 成功。
+VERIFY-01（追加）：同一構成で ENISHI_EFFECT_RENDER_TESTS を有効にして全体を再ビルドし、実ウィンドウの crack_render_tests が成功（11.98秒）。
+VERIFY-01（Linux）：WSL の Ubuntu で CI inventory は15/15成功。環境は CMake 3.22.1、GCC 15.2、Python 3.10.12、Cargo 1.95。

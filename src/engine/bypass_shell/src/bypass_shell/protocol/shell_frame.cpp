@@ -10,7 +10,8 @@ namespace enishi::bypass_shell::protocol {
         constexpr std::size_t LENGTH_BYTES = 4;
         constexpr std::string_view MAGIC = "ESH1";
     } // namespace
-    std::expected<std::string, std::string> encode_frame(ShellEventKind kind, std::string_view data) {
+    std::expected<std::string, std::string> encode_frame(
+        ShellEventKind kind, std::string_view data) {
         if (data.size() > MAX_PAYLOAD) {
             return std::unexpected("Shell event exceeds payload limit");
         }
