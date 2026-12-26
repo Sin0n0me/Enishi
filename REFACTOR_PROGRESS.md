@@ -32,3 +32,4 @@ D3D11-VIEW-01：ResourceManager（1240行）のビュー生成を directx11/reso
 BUILD-01（Linux 実検証）：CI の .github/shaders から実際の DXC、SPIRV-Cross、spirv-val で Vulkan/OpenGL の各8シェーダーを生成。EGL / Mesa llvmpipe で shadow、skinning、crack の3描画スクリプトが成功。
 PMX-01（高・COMPLETED）：pmx/conversion に材質とテクスチャ取得、剛体・ジョイント・ソフトボディの変換、共用のベクトル変換を分離。入力検証、アドオン追加順、パス重複排除、失敗時のエラーを保持。MSVC Debug でアプリ再リンク、pmx_tests、bone_layer_tests、physics_runtime_tests が全て成功。新規5ファイルの clang-format 検査成功。
 検証基準：D3D11-VIEW-01 後の Windows Debug は35/35成功（67.36秒）。PMX 分離前の Linux GCC 15 Release で pmd、pmx、vrm、morphs、materials、animation、bone_layers、ik が全て成功。
+PMX-TEST-01（COMPLETED）：PMX と bone_layers が個別に列挙していた変換実装5件を assets_system/tests/pmx/ConversionSources.cmake に集約。Windows 全体再ビルドと ctest -R "pmx_tests|bone_layer_tests|physics_runtime_tests" が3/3成功（34.96秒）。
