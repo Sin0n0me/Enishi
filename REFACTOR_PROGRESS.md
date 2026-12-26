@@ -8,6 +8,7 @@
 | DOMAIN-01 | 高・IN_PROGRESS | src/engine のプロジェクト一覧を取得。script/bridge の境界整理は SCRIPT-01。次はアプリケーション起動と各エンジンプロジェクト間の依存を調べ、残りの対象を具体化する。 |
 | SCRIPT-01 | 高・COMPLETED | ブリッジの lib.rs を C ABI と結果の寿命管理に限定し、execution.rs にコンパイル・実行、value.rs に値変換と借用ビューを分離。既存の6関数と repr(C) レイアウトを保持。構造体を実際にコンパイル・実行するテストで名前付き子要素の順序・数値・範囲外の null を確認した。Rust 1.88.0 の cargo fmt --check、cargo test（1件）、cargo clippy --all-targets --no-deps -- -D warnings 成功。Cargo は bridge/Cargo.toml を対象にオフライン・ロック固定で実行。外部 Musubu の既存警告あり。C++ 側との結合検証は VERIFY-01 に含む。 |
 | INPUT-01 | 高・VERIFYING | Application.cpp 内のドラッグ・ヒットテスト登録を application/input/model_window_input に分離。CMake の実行ファイルに追加。関数抽出前後の登録順・弱参照キャプチャ・本体の一致を確認。実アプリビルドはローカルの Clang 18 で C++23 機能検査に失敗、VS 2026 プリセットでもコンパイラ検出で構成失敗。対応環境でビルド・入力検証が必要。 |
+| SHELL-01 | 高・COMPLETED | ESH1 のフレーム生成・解析を bypass_shell/protocol に移し、接続の寿命・排他・I/O は ShellConnection に残した。VS 2026 開発環境で Ninja と MSVC による単体プロジェクトの構成・ビルドが変更前後とも成功。生成したライブラリにリンクしたプローブでバイナリの完全一致、全分割位置、連続フレーム、不正ヘッダー・種別・長さ、0・上限・上限超過を確認。 |
 | WEB-01 | NOT_APPLICABLE（親リポジトリの JS/TS 移行） | git ls-files で js/jsx/ts/tsx/mjs/cjs/mts/cts および html/vue/svelte は0件。script/bridge は外部 Musubu クレートを使うネイティブ staticlib。親リポジトリには移行元の JS/TS モジュールがない。 |
 | VERIFY-01 | 高・PENDING | ビルド、適用対象のテスト・静的解析の基準と変更後の結果を比較する。Windows の Python 実行エイリアスは起動できず、Windows の py ランチャーも既定の Python を検出できなかった。今回の CI inventory は未実行。全体照合は各ドメインの監査後。 |
 
