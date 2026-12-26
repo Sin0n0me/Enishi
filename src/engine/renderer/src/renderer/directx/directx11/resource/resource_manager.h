@@ -79,19 +79,6 @@ namespace enishi::renderer::directx {
 
       private:
         [[nodiscard]] foundation::Result<types::RenderHandle, platform::RenderError>
-        make_render_target_view(const types::ResourceHandles image_index,
-            const types::ImageViewDescription& description);
-        [[nodiscard]] foundation::Result<types::RenderHandle, platform::RenderError>
-        make_depth_stencil_view(const types::ResourceHandles image_index,
-            const types::ImageViewDescription& description);
-        [[nodiscard]] foundation::Result<types::RenderHandle, platform::RenderError>
-        make_shader_resource_view(const types::ResourceHandles image_index,
-            const types::ImageViewDescription& description);
-        [[nodiscard]] foundation::Result<types::RenderHandle, platform::RenderError>
-        make_unordered_access_view(const types::ResourceHandles image_index,
-            const types::ImageViewDescription& description);
-
-        [[nodiscard]] foundation::Result<types::RenderHandle, platform::RenderError>
         make_shader_from_dxbc(const types::ShaderKind kind, const types::ShaderData& shader_data);
         [[nodiscard]] foundation::VoidResult<platform::RenderError> make_vertex_shader(
             const types::ShaderData& shader_data, const types::HandleId handle);

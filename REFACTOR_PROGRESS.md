@@ -28,3 +28,5 @@ VERIFY-01（追加）：同一構成で ENISHI_EFFECT_RENDER_TESTS を有効に�
 VERIFY-01（Linux）：WSL の Ubuntu で CI inventory は15/15成功。環境は CMake 3.22.1、GCC 15.2、Python 3.10.12、Cargo 1.95。
 TOOLS-01：tools/build_all.py がプリセットごとに同一 JSON を再読込・線形検索していたため、1回の読み込みと名前での参照に変更。Windows/Linux/macOS の通常・offline・コンパイラ指定・不正指定の12ケースで、変更前後の標準出力、標準エラー、終了コードがバイト単位で一致した。
 VERIFY-01：Windows 統合構成の最終実行35/35成功（55.59秒）。Linux は未指定 c++ が gcc-15 を指していたため CXX=/usr/bin/g++-15 として再検証し、Release のシェルパーサー、effect、Foundation 4件、engine_handles、vrm_json の8スイート成功。別途 Linux 実行ファイル enishi-shell でパイプ・PTY の入出力、終了コードとイベント通知が一致した。
+D3D11-VIEW-01：ResourceManager（1240行）のビュー生成を directx11/resource/view/ImageViewFactory に分離。4種類で重複していた configurable ハンドルの登録・エラー処理を集約。公開 API とリソース所有者を維持。変更前の実装と新実装をそれぞれ実際の Direct3D 11 WARP デバイスにリンクし、RTV・DSV・SRV・UAV の作成、未知のビュー種別と不適合な深度画像に対する RTV 作成の失敗を両方で確認した。新設2ファイルの clang-format チェック成功。
+BUILD-01（Linux 実検証）：CI の .github/shaders から実際の DXC、SPIRV-Cross、spirv-val で Vulkan/OpenGL の各8シェーダーを生成。EGL / Mesa llvmpipe で shadow、skinning、crack の3描画スクリプトが成功。
