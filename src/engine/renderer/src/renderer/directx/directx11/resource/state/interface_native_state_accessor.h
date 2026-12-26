@@ -16,7 +16,7 @@ namespace enishi::renderer::directx {
       public:
         virtual ~INativeStateAccessor(void) noexcept = default;
 
-        [[nodiscard]] virtual void remove_native_state(const types::HandleId handle) noexcept = 0;
+        virtual void remove_native_state(const types::HandleId handle) noexcept = 0;
 
         [[nodiscard]] virtual std::tuple<types::HandleId, NativeRasterizerState&>
         make_native_rasterizer_state(void) noexcept = 0;

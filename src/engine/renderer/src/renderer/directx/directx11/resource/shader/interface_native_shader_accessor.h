@@ -25,7 +25,7 @@ namespace enishi::renderer::directx {
         make_native_compute_shader(void) noexcept = 0;
         [[nodiscard]] virtual std::tuple<types::HandleId, NativeHullShader&>
         make_native_hull_shader(void) noexcept = 0;
-        [[nodiscard]] virtual void remove_native_shader(const types::HandleId handle) noexcept = 0;
+        virtual void remove_native_shader(const types::HandleId handle) noexcept = 0;
 
         [[nodiscard]] virtual foundation::Option<types::ShaderKind> get_shader_kind(
             const types::HandleId handle) const noexcept = 0;
