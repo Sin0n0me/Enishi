@@ -40,11 +40,11 @@ namespace enishi::assets_system {
         };
 
       private:
-        foundation::SingleThreadExecutor io_executor;
-
         std::mutex completed_mutex;
         std::condition_variable completed_condition;
         std::unordered_map<types::AssetHandle, CompletedLoad> completed_loads;
+        // メンバは宣言の逆順に破棄される。完了通知先を破棄する前に全ジョブの終了を待つ。
+        foundation::SingleThreadExecutor io_executor;
 
       public:
         AssetLoadScheduler(void) = default;
