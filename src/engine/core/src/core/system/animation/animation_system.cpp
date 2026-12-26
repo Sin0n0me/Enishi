@@ -1,4 +1,5 @@
 #include "animation_system.h"
+#include "model_motion_playback.h"
 #include <animation/sampling/clip_sampler.h>
 #include <component/physics_bodies_component.h>
 
@@ -37,6 +38,21 @@ namespace enishi::core {
     void AnimationSystem::remove_controller(const types::HandleId& entity) {
         this->controllers.erase(entity);
         this->playback_states.erase(entity);
+    }
+
+    foundation::Result<void, animation::AnimationError> AnimationSystem::play_vmd(
+        types::HandleId entity, const std::filesystem::path& path, bool looping) {
+        const auto model = this->registry->get<component::ModelComponent>(entity);
+        if (model.is_none()) {
+            return foundation::Error(
+                animation::AnimationError::FailedConvert, "Model entity is missing");
+        }
+        auto playback = prepare_model_playback(model.unwrap(), path, looping);
+        if (playback.is_err()) {
+            return std::move(playback).take_err();
+        }
+        this->set_controller(entity, std::move(playback).unwrap());
+        return {};
     }
 
     std::shared_ptr<animation::IAnimationController> AnimationSystem::get_controller(
