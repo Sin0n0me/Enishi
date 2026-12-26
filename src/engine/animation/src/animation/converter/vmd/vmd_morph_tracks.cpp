@@ -1,20 +1,17 @@
-#include "vmd_converter.h"
+#include "vmd_morph_tracks.h"
+#include "frame_order.h"
 #include <algorithm>
 #include <cmath>
 #include <foundation/str/to_utf8.h>
 #include <unordered_map>
 
-namespace enishi::animation {
-    foundation::VoidResult<AnimationError> FrameConverter::write_morph_track(
-        std::vector<MorphTrack>& tracks,
+namespace enishi::animation::vmd {
+    foundation::VoidResult<AnimationError> write_morph_track(std::vector<MorphTrack>& tracks,
         const std::vector<assets_system::VMDMorphKeyFrame>& source,
         const assets_system::IMorphResolver* resolver) {
-        auto frames = source;
-        std::stable_sort(frames.begin(), frames.end(), [](const auto& a, const auto& b) {
-            return a.frame < b.frame;
-        });
         std::unordered_map<types::MorphIndex, std::size_t> indices;
-        for (const auto& frame : frames) {
+        for (const auto frame_index : vmd::frame_order(source)) {
+            const auto& frame = source[frame_index];
             const std::string name(std::begin(frame.morph_name),
                 std::find(std::begin(frame.morph_name), std::end(frame.morph_name), '\0'));
             const auto decoded = foundation::sjis_to_utf8(name);
@@ -48,4 +45,4 @@ namespace enishi::animation {
         }
         return {};
     }
-} // namespace enishi::animation
+} // namespace enishi::animation::vmd

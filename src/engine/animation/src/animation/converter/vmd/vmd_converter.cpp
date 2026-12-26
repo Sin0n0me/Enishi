@@ -1,8 +1,12 @@
 #include "vmd_converter.h"
 #include "../../clip_data/interpolation/interpolation.h"
+#include "frame_order.h"
+#include "vmd_ik_tracks.h"
+#include "vmd_morph_tracks.h"
 #include <algorithm>
 #include <debug/log/logger.h>
 #include <foundation/str/to_utf8.h>
+#include <unordered_map>
 
 namespace enishi::animation {
     AnimationClipData FrameConverter::make_clip_data(const assets_system::IBoneResolver* resolver,
@@ -30,14 +34,13 @@ namespace enishi::animation {
                 .add_message("Failed to convert VMD bone tracks");
         }
         if (morphs != nullptr) {
-            result =
-                FrameConverter::write_morph_track(clip.morph_tracks, data.morph_key_frames, morphs);
+            result = vmd::write_morph_track(clip.morph_tracks, data.morph_key_frames, morphs);
             if (result.is_err()) {
                 return result.propagation(AnimationError::FailedConvert)
                     .add_message("Failed to convert VMD morph tracks");
             }
         }
-        result = FrameConverter::write_ik_track(clip.ik_tracks, data.iks, bones);
+        result = vmd::write_ik_track(clip.ik_tracks, data.iks, bones);
         if (result.is_err()) {
             return result.propagation(AnimationError::FailedConvert)
                 .add_message("Failed to convert VMD IK tracks");
@@ -61,12 +64,9 @@ namespace enishi::animation {
         if (resolver == nullptr) {
             return foundation::Error(AnimationError::FailedConvert, "Bone resolver is missing");
         }
-        auto frames = bone_key_frames;
-        std::stable_sort(frames.begin(), frames.end(), [](const auto& a, const auto& b) {
-            return a.frame < b.frame;
-        });
         std::unordered_map<types::BoneIndex, std::size_t> tracks;
-        for (const auto& frame : frames) {
+        for (const auto frame_index : vmd::frame_order(bone_key_frames)) {
+            const auto& frame = bone_key_frames[frame_index];
             const std::string name(std::begin(frame.bone_name),
                 std::find(std::begin(frame.bone_name), std::end(frame.bone_name), '\0'));
             const auto utf8 = foundation::sjis_to_utf8(name);
