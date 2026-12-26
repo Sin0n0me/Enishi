@@ -65,64 +65,10 @@ endif()
 #
 include(FetchContent)
 
-FetchContent_Declare(EFFECT SOURCE_DIR ${DEPEND_DIR}/effect)
-FetchContent_MakeAvailable(EFFECT)
-
-FetchContent_Declare(
-    CORE
-    SOURCE_DIR ${DEPEND_DIR}/core
-)
-FetchContent_MakeAvailable(CORE)
-
-FetchContent_Declare(
-    SUB_SYSTEM
-    SOURCE_DIR ${DEPEND_DIR}/sub_system
-)
-FetchContent_MakeAvailable(SUB_SYSTEM)
-
-FetchContent_Declare(
-    PLATFORM_IMPL
-    SOURCE_DIR ${DEPEND_DIR}/platform_impl
-)
-FetchContent_MakeAvailable(PLATFORM_IMPL)
-
-FetchContent_Declare(
-    RENDERER
-    SOURCE_DIR ${DEPEND_DIR}/renderer
-)
-FetchContent_MakeAvailable(RENDERER)
-
-FetchContent_Declare(
-    RENDER_PASS
-    SOURCE_DIR ${DEPEND_DIR}/render_pass
-)
-FetchContent_MakeAvailable(RENDER_PASS)
-
-FetchContent_MakeAvailable(RENDERER)
-
-FetchContent_Declare(
-    MODEL_CONTROLLER
-    SOURCE_DIR ${DEPEND_DIR}/model_controller
-)
-FetchContent_MakeAvailable(MODEL_CONTROLLER)
-
-FetchContent_Declare(
-    PHYSICS
-    SOURCE_DIR ${DEPEND_DIR}/physics
-)
-FetchContent_MakeAvailable(PHYSICS)
-
-FetchContent_Declare(
-    UI
-    SOURCE_DIR ${DEPEND_DIR}/ui
-)
-FetchContent_MakeAvailable(UI)
-
-FetchContent_Declare(
-    SCRIPT
-    SOURCE_DIR ${DEPEND_DIR}/script
-)
-FetchContent_MakeAvailable(SCRIPT)
+foreach(module IN ITEMS effect core sub_system platform_impl renderer render_pass model_controller physics ui script)
+    FetchContent_Declare(${module} SOURCE_DIR "${DEPEND_DIR}/${module}")
+    FetchContent_MakeAvailable(${module})
+endforeach()
 
 set(DEPENDENCIES
     PRIVATE core
