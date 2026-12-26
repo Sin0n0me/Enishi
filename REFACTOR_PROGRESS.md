@@ -4,9 +4,10 @@
 
 | ID | 優先度・状態 | 対象・完了条件・証拠 |
 | --- | --- | --- |
-| BUILD-01 | 高・VERIFYING | DirectX と Vulkan/OpenGL の CMake で重複していたシェーダー一覧を shaders/ShaderNames.cmake に集約。順番は署名の入力なので保持。CI キャッシュキーにも追加。Windows SDK の FXC と Ninja で変更前後に各8本を生成し、ファイル名と SHA256 がすべて一致。ポータブルバンドルの構成・署名比較が残る。 |
+| BUILD-01 | 高・COMPLETED | DirectX と Vulkan/OpenGL の CMake で重複していたシェーダー一覧を shaders/ShaderNames.cmake に集約。順番は署名の入力なので保持。CI キャッシュキーにも追加。Windows SDK の FXC と Ninja で変更前後に各8本を生成し、ファイル名と SHA256 がすべて一致。従来順の入力から算出した署名と個別のテスト用ファイルで OpenGL/Vulkan の CMake バンドル利用経路を構成。Ninja で各8本のファイル名・内容の一致を確認（描画テストとは別）。 |
 | DOMAIN-01 | 高・IN_PROGRESS | src/engine のプロジェクト一覧を取得。script/bridge の境界整理は SCRIPT-01。次はアプリケーション起動と各エンジンプロジェクト間の依存を調べ、残りの対象を具体化する。 |
 | SCRIPT-01 | 高・COMPLETED | ブリッジの lib.rs を C ABI と結果の寿命管理に限定し、execution.rs にコンパイル・実行、value.rs に値変換と借用ビューを分離。既存の6関数と repr(C) レイアウトを保持。構造体を実際にコンパイル・実行するテストで名前付き子要素の順序・数値・範囲外の null を確認した。Rust 1.88.0 の cargo fmt --check、cargo test（1件）、cargo clippy --all-targets --no-deps -- -D warnings 成功。Cargo は bridge/Cargo.toml を対象にオフライン・ロック固定で実行。外部 Musubu の既存警告あり。C++ 側との結合検証は VERIFY-01 に含む。 |
+| INPUT-01 | 高・VERIFYING | Application.cpp 内のドラッグ・ヒットテスト登録を application/input/model_window_input に分離。CMake の実行ファイルに追加。関数抽出前後の登録順・弱参照キャプチャ・本体の一致を確認。実アプリビルドはローカルの Clang 18 で C++23 機能検査に失敗、VS 2026 プリセットでもコンパイラ検出で構成失敗。対応環境でビルド・入力検証が必要。 |
 | WEB-01 | NOT_APPLICABLE（親リポジトリの JS/TS 移行） | git ls-files で js/jsx/ts/tsx/mjs/cjs/mts/cts および html/vue/svelte は0件。script/bridge は外部 Musubu クレートを使うネイティブ staticlib。親リポジトリには移行元の JS/TS モジュールがない。 |
 | VERIFY-01 | 高・PENDING | ビルド、適用対象のテスト・静的解析の基準と変更後の結果を比較する。Windows の Python 実行エイリアスは起動できず、Windows の py ランチャーも既定の Python を検出できなかった。今回の CI inventory は未実行。全体照合は各ドメインの監査後。 |
 

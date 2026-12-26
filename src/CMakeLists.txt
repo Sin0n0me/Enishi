@@ -15,6 +15,8 @@ endif()
 set(SOURCES
     "Application.h"
     "Application.cpp"
+    "application/input/model_window_input.cpp"
+    "application/input/model_window_input.h"
     "settings.h"
 )
 set(DEPEND_DIR ${CMAKE_CURRENT_SOURCE_DIR}/engine)

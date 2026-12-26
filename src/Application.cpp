@@ -1,4 +1,5 @@
 #include "Application.h"
+#include "application/input/model_window_input.h"
 #include <algorithm>
 #include <array>
 #include <limits>
@@ -225,23 +226,7 @@ namespace enishi {
             std::move(settings.model_events),
             this->click_settings,
             physics_engine->get_shared_world()));
-        root_window->set_model_drag_handler(
-            [weak = std::weak_ptr<core::SkinningSystem>(skinning_system)](
-                types::ClientMousePosition cursor) {
-                const auto system = weak.lock();
-                return system != nullptr && system->begin_model_drag(cursor);
-            },
-            [weak = std::weak_ptr<core::SkinningSystem>(skinning_system)]() {
-                const auto system = weak.lock();
-                if (system != nullptr) {
-                    system->end_model_drag();
-                }
-            });
-        root_window->set_interactive_hit_test([weak = std::weak_ptr<core::ModelClickSystem>(
-                                                   clicks)](types::ClientMousePosition cursor) {
-            const auto system = weak.lock();
-            return system != nullptr && system->pick(cursor).has_value();
-        });
+        bind_model_window_input(*root_window, skinning_system, clicks);
 
         // レンダラーの初期化
         const auto shared_asset_system = asset_system->get_asset_system();
