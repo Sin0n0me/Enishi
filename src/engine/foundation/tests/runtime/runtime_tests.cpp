@@ -14,7 +14,7 @@ namespace enishi::tests {
         using Node = foundation::DependencyDescription;
         const auto empty = foundation::resolve_dependencies({});
         check(empty.is_ok() && empty.unwrap().empty(), "empty graph succeeds");
-        const std::vector<Node> diamond{{3, {{1, 2, 2}}}, {2, {{0}}}, {1, {{0}}}, {0, {}}};
+        const std::vector<Node> diamond{{3, {{1, 2, 2, 1}}}, {2, {{0}}}, {1, {{0}}}, {0, {}}};
         const auto sorted = foundation::resolve_dependencies(diamond);
         const std::vector<std::size_t> expected{3, 1, 2, 0};
         check(sorted.is_ok() && sorted.unwrap() == expected,
