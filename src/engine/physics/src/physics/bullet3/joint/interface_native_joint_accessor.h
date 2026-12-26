@@ -17,7 +17,7 @@ namespace enishi::physics::bullet3 {
 
         [[nodiscard]] virtual std::tuple<types::HandleId, NativeJoint&> emplace_native_joint(
             NativeJoint&& joint) noexcept = 0;
-        [[nodiscard]] virtual void remove_native_joint(const types::HandleId handle) noexcept = 0;
+        virtual void remove_native_joint(const types::HandleId handle) noexcept = 0;
 
         [[nodiscard]] virtual foundation::Option<NativeJoint&> get_native_joint(
             const types::HandleId handle) noexcept = 0;

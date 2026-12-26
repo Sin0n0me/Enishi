@@ -3,15 +3,54 @@
 Uses the platform test context and the standard library; no packages are downloaded.
 """
 import ctypes as c
+from contextlib import contextmanager
 from pathlib import Path
 import math
 import struct
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "opengl/support"))
+from gl_resources import compile_shader, identity, link_program
 from gl_test_context import gl, run_with_context
 from gl_test_checks import check
 
+GL_FRAMEBUFFER = 0x8D40
+GL_RENDERBUFFER = 0x8D41
+GL_COLOR_ATTACHMENT0 = 0x8CE0
+GL_RGBA8 = 0x8058
+GL_FRAMEBUFFER_COMPLETE = 0x8CD5
+FEEDBACK_SURFACE_SIZE = 1
 
-def identity():
-    return [float(row == column) for column in range(4) for row in range(4)]
+
+def check_gl(operation):
+    error = gl("glGetError", c.c_uint)()
+    check(error == 0, f"{operation}: OpenGL error 0x{error:04x}")
+
+
+@contextmanager
+def feedback_framebuffer():
+    # CGL has no default drawable. Draw calls require a complete framebuffer
+    # even when rasterizer discard is enabled for transform feedback.
+    framebuffer = c.c_uint()
+    color = c.c_uint()
+    try:
+        gl("glGenFramebuffers", None, c.c_int, c.POINTER(c.c_uint))(1, c.byref(framebuffer))
+        gl("glBindFramebuffer", None, c.c_uint, c.c_uint)(GL_FRAMEBUFFER, framebuffer)
+        gl("glGenRenderbuffers", None, c.c_int, c.POINTER(c.c_uint))(1, c.byref(color))
+        gl("glBindRenderbuffer", None, c.c_uint, c.c_uint)(GL_RENDERBUFFER, color)
+        gl("glRenderbufferStorage", None, c.c_uint, c.c_uint, c.c_int, c.c_int)(
+            GL_RENDERBUFFER, GL_RGBA8, FEEDBACK_SURFACE_SIZE, FEEDBACK_SURFACE_SIZE)
+        gl("glFramebufferRenderbuffer", None, c.c_uint, c.c_uint, c.c_uint, c.c_uint)(
+            GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, color)
+        check_gl("transform feedback framebuffer setup")
+        status = gl("glCheckFramebufferStatus", c.c_uint, c.c_uint)(GL_FRAMEBUFFER)
+        check(status == GL_FRAMEBUFFER_COMPLETE, f"Incomplete feedback framebuffer: 0x{status:04x}")
+        yield
+    finally:
+        gl("glBindFramebuffer", None, c.c_uint, c.c_uint)(GL_FRAMEBUFFER, 0)
+        gl("glBindRenderbuffer", None, c.c_uint, c.c_uint)(GL_RENDERBUFFER, 0)
+        gl("glDeleteRenderbuffers", None, c.c_int, c.POINTER(c.c_uint))(1, c.byref(color))
+        gl("glDeleteFramebuffers", None, c.c_int, c.POINTER(c.c_uint))(1, c.byref(framebuffer))
 
 
 def rotation(angle):
@@ -21,38 +60,23 @@ def rotation(angle):
 
 
 def run_tests(directory):
+    with feedback_framebuffer():
+        run_transform_feedback_tests(directory)
+
+
+def run_transform_feedback_tests(directory):
     uint = c.c_uint
     integer = c.c_int
     pointer = c.c_void_p
-    create_shader = gl("glCreateShader", uint, uint)
-    shader = create_shader(0x8B31)  # GL_VERTEX_SHADER
-    source = (directory / "vs_model_gl.glsl").read_bytes()
-    source_pointer = c.c_char_p(source)
-    gl("glShaderSource", None, uint, integer, c.POINTER(c.c_char_p), pointer)(shader, 1, c.byref(source_pointer), None)
-    gl("glCompileShader", None, uint)(shader)
-    status = integer()
-    gl("glGetShaderiv", None, uint, uint, c.POINTER(integer))(shader, 0x8B81, c.byref(status))
-    log = c.create_string_buffer(8192)
-    gl("glGetShaderInfoLog", None, uint, integer, pointer, pointer)(shader, len(log), None, log)
-    check(status.value == 1, log.value.decode())
-    fragment = create_shader(0x8B30)  # GL_FRAGMENT_SHADER
-    fragment_source = (directory / "ps_model_gl.glsl").read_bytes()
-    fragment_pointer = c.c_char_p(fragment_source)
-    gl("glShaderSource", None, uint, integer, c.POINTER(c.c_char_p), pointer)(fragment, 1, c.byref(fragment_pointer), None)
-    gl("glCompileShader", None, uint)(fragment)
-    gl("glGetShaderiv", None, uint, uint, c.POINTER(integer))(fragment, 0x8B81, c.byref(status))
-    gl("glGetShaderInfoLog", None, uint, integer, pointer, pointer)(fragment, len(log), None, log)
-    check(status.value == 1, log.value.decode())
+    shader = compile_shader(directory / "vs_model_gl.glsl", 0x8B31)
+    # Validate the fragment stage separately. Feedback only captures vertex outputs.
+    fragment = compile_shader(directory / "ps_model_gl.glsl", 0x8B30)
     gl("glDeleteShader", None, uint)(fragment)
     program = gl("glCreateProgram", uint)()
     gl("glAttachShader", None, uint, uint)(program, shader)
     varyings = (c.c_char_p * 2)(b"view_position", b"view_normal")
     gl("glTransformFeedbackVaryings", None, uint, integer, c.POINTER(c.c_char_p), uint)(program, 2, varyings, 0x8C8C)
-    gl("glLinkProgram", None, uint)(program)
-    gl("glGetProgramiv", None, uint, uint, c.POINTER(integer))(program, 0x8B82, c.byref(status))
-    gl("glGetProgramInfoLog", None, uint, integer, pointer, pointer)(program, len(log), None, log)
-    check(status.value == 1, log.value.decode())
-    gl("glUseProgram", None, uint)(program)
+    link_program(program)
     buffers = (uint * 4)()
     gl("glGenBuffers", None, integer, c.POINTER(uint))(4, buffers)
     bind = gl("glBindBuffer", None, uint, uint)
@@ -80,6 +104,7 @@ def run_tests(directory):
     bind(0x8C8E, buffers[3])
     upload(0x8C8E, 24, None, 0x88E8)
     gl("glEnable", None, uint)(0x8C89)  # GL_RASTERIZER_DISCARD
+    check_gl("transform feedback program and buffer setup")
 
     def deform(method, matrices, weights, center=(0,0,0), a0=(0,0,0), a1=(0,0,0)):
         palette = (c.c_float * (512 * 16))(*(sum(matrices, []) + identity() * (512 - len(matrices))))
@@ -90,13 +115,17 @@ def run_tests(directory):
         vertex += struct.pack("<16f", *([0.0] * 16))
         bind(0x8892, buffers[2])
         upload(0x8892, len(vertex), c.c_char_p(vertex), 0x88E8)
+        check_gl(f"skinning method {method}: upload")
         gl("glBeginTransformFeedback", None, uint)(0)  # GL_POINTS
+        check_gl(f"skinning method {method}: glBeginTransformFeedback")
         gl("glDrawArrays", None, uint, integer, integer)(0, 0, 1)
+        check_gl(f"skinning method {method}: glDrawArrays")
         gl("glEndTransformFeedback", None)()
+        check_gl(f"skinning method {method}: glEndTransformFeedback")
         output = (c.c_float * 6)()
         bind(0x8C8E, buffers[3])
         gl("glGetBufferSubData", None, uint, c.c_ssize_t, c.c_ssize_t, pointer)(0x8C8E, 0, 24, output)
-        check(gl("glGetError", uint)() == 0, "OpenGL execution error")
+        check_gl(f"skinning method {method}: glGetBufferSubData")
         return list(output)
 
     def close(actual, expected):
@@ -123,5 +152,4 @@ def run_tests(directory):
 
 
 if __name__ == "__main__":
-    import sys
     run_with_context(lambda: run_tests(Path(sys.argv[1])))

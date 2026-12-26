@@ -1,11 +1,9 @@
-#pragma once
 #include "model_controller.h"
 #include "model_component_builder.h"
 #include <algorithm>
 #include <debug/log/logger.h>
 #include <foundation/path/path_utility.h>
 #include <regex>
-#include <variant>
 
 namespace enishi::model_controller {
     ModelController::ModelController(std::shared_ptr<platform::IAssetSystem> asset_system,
@@ -80,52 +78,4 @@ namespace enishi::model_controller {
         return make_model_component(*model_data.unwrap(), build_result.unwrap());
     }
 
-    void make_wall(void) {
-        constexpr float WALL_SIZE = 30.0f;
-        constexpr float HALF_WALL_SIZE = WALL_SIZE / 2.0f;
-        constexpr float FRONT_DEPTH = 0.0f;
-        constexpr float FLOOR_DEPTH = 1.5f; // 奥行(床面)
-        constexpr float OFFSET_Y = 0.0f;
-
-        auto model_data = std::make_shared<types::ModelData>();
-        model_data->vertices = {
-            types::VertexVariants{
-                types::VertexPosition{
-                    .position = {-HALF_WALL_SIZE, -HALF_WALL_SIZE, FRONT_DEPTH + FLOOR_DEPTH},
-                },
-            },
-            types::VertexVariants{
-                types::VertexPosition{
-                    .position = {-HALF_WALL_SIZE, WALL_SIZE, FRONT_DEPTH + FLOOR_DEPTH},
-                },
-            },
-            types::VertexVariants{
-                types::VertexPosition{
-                    .position = {HALF_WALL_SIZE, WALL_SIZE, FRONT_DEPTH + FLOOR_DEPTH},
-                },
-            },
-            types::VertexVariants{
-                types::VertexPosition{
-                    .position = {HALF_WALL_SIZE, -HALF_WALL_SIZE, FRONT_DEPTH + FLOOR_DEPTH},
-                },
-            },
-        };
-
-        model_data->indices = {std::vector<std::uint16_t>{
-            0,
-            1,
-            2,
-            0,
-            2,
-            3,
-        }};
-
-        /*
-        // メッシュ作成
-        auto mesh_handle = renderer->create_mesh(*model_data, model_shader_reflections);
-        if (mesh_handle.is_err()) {
-            // return mesh_handle.propagation(core::SystemError::ConstructRenderPassError);
-        }
-        */
-    }
 } // namespace enishi::model_controller

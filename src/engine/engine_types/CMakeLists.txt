@@ -16,8 +16,12 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(GLM)
 
+FetchContent_Declare(FOUNDATION SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../foundation")
+FetchContent_MakeAvailable(FOUNDATION)
+
 set(DEPENDENCIES
     glm
+    foundation
 )
 
 #

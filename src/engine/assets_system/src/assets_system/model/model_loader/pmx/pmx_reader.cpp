@@ -1,5 +1,5 @@
 #include "pmx_reader.h"
-#include "pmx_model_loader.h"
+#include "pmx_validation.h"
 #include <format>
 
 namespace enishi::assets_system {
@@ -70,7 +70,7 @@ namespace enishi::assets_system {
         if (!this->error.empty()) {
             return foundation::Error(AssetError::InvalidAssetData, std::move(this->error));
         }
-        auto valid = PMXModelLoader::validate(data);
+        auto valid = pmx::validate(data);
         if (valid.is_err()) {
             return std::move(valid).take_err();
         }

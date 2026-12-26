@@ -36,34 +36,33 @@ namespace enishi::renderer::vulkan {
         VkFenceCreateInfo fence{VK_STRUCTURE_TYPE_FENCE_CREATE_INFO};
         fence.flags = VK_FENCE_CREATE_SIGNALED_BIT;
         ENISHI_VK_TRY(vkCreateFence(this->context.device, &fence, nullptr, &this->submitted));
-        return this->make_swapchain();
+        return this->update_swapchain(SwapchainUpdate::Recreate);
     }
     platform::RenderResult<void> VulkanSwapchain::begin_frame(glm::vec4 clear_color) {
         if ((SDL_GetWindowFlags(this->window) & SDL_WINDOW_MINIMIZED) != 0) {
             return {};
         }
-        if (this->swapchain == VK_NULL_HANDLE || this->context.extent.width == 0 ||
+        auto result = this->update_swapchain(SwapchainUpdate::CheckSize);
+        if (result.is_err() || this->context.extent.width == 0 ||
             this->context.extent.height == 0) {
-            auto result = this->make_swapchain();
-            if (result.is_err() || this->context.extent.width == 0 ||
-                this->context.extent.height == 0) {
-                return result;
-            }
+            return result;
         }
         constexpr auto WAIT_FOREVER = (std::numeric_limits<std::uint64_t>::max)();
         ENISHI_VK_TRY(
             vkWaitForFences(this->context.device, 1, &this->submitted, VK_TRUE, WAIT_FOREVER));
-        auto acquired_result = vkAcquireNextImageKHR(this->context.device,
+        const auto acquired_result = vkAcquireNextImageKHR(this->context.device,
             this->swapchain,
             WAIT_FOREVER,
             this->acquired,
             VK_NULL_HANDLE,
             &this->image_index);
         if (acquired_result == VK_ERROR_OUT_OF_DATE_KHR) {
-            return this->make_swapchain();
+            return this->update_swapchain(SwapchainUpdate::Recreate);
         }
-        if (acquired_result != VK_SUBOPTIMAL_KHR) {
-            ENISHI_VK_TRY(acquired_result);
+        // A suboptimal image is still acquired. Consume its semaphore before rebuilding.
+        this->acquired_suboptimal = acquired_result == VK_SUBOPTIMAL_KHR;
+        if (!this->acquired_suboptimal && acquired_result != VK_SUCCESS) {
+            return check_vk(acquired_result, "vkAcquireNextImageKHR");
         }
         ENISHI_VK_TRY(vkResetCommandBuffer(this->context.command, 0));
         VkCommandBufferBeginInfo begin{VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO};
@@ -143,8 +142,9 @@ namespace enishi::renderer::vulkan {
         present.pImageIndices = &this->image_index;
         const auto result = vkQueuePresentKHR(this->context.queue, &present);
         ENISHI_VK_TRY(vkQueueWaitIdle(this->context.queue));
-        if (result == VK_ERROR_OUT_OF_DATE_KHR || result == VK_SUBOPTIMAL_KHR) {
-            return this->make_swapchain();
+        if (result == VK_ERROR_OUT_OF_DATE_KHR || result == VK_SUBOPTIMAL_KHR ||
+            (result == VK_SUCCESS && this->acquired_suboptimal)) {
+            return this->update_swapchain(SwapchainUpdate::Recreate);
         }
         return check_vk(result, "vkQueuePresentKHR");
     }
@@ -272,11 +272,49 @@ namespace enishi::renderer::vulkan {
             vkCreateRenderPass(this->context.device, &info, nullptr, &this->context.render_pass),
             "vkCreateRenderPass");
     }
-    platform::RenderResult<void> VulkanSwapchain::make_swapchain() {
-        ENISHI_VK_TRY(vkDeviceWaitIdle(this->context.device));
+    platform::RenderResult<void> VulkanSwapchain::update_swapchain(SwapchainUpdate update) {
+        int width = 0;
+        int height = 0;
+        if (!SDL_GetWindowSizeInPixels(this->window, &width, &height)) {
+            return foundation::Error(platform::RenderError::MakeError, SDL_GetError());
+        }
+        if (width < 1 || height < 1) {
+            this->context.extent = {};
+            return {};
+        }
+        const VkExtent2D pixels{
+            static_cast<std::uint32_t>(width), static_cast<std::uint32_t>(height)};
+        const auto matches_current = [this, update](VkExtent2D size) {
+            return update == SwapchainUpdate::CheckSize && this->swapchain != VK_NULL_HANDLE &&
+                   this->context.extent.width == size.width &&
+                   this->context.extent.height == size.height;
+        };
+        // A resize need not invalidate the swapchain. Avoid querying Vulkan on unchanged frames.
+        if (matches_current(pixels)) {
+            return {};
+        }
         VkSurfaceCapabilitiesKHR caps{};
         ENISHI_VK_TRY(vkGetPhysicalDeviceSurfaceCapabilitiesKHR(
             this->context.physical, this->surface, &caps));
+        auto extent = caps.currentExtent;
+        if (extent.width == (std::numeric_limits<std::uint32_t>::max)()) {
+            extent = {
+                std::clamp(pixels.width, caps.minImageExtent.width, caps.maxImageExtent.width),
+                std::clamp(pixels.height, caps.minImageExtent.height, caps.maxImageExtent.height)};
+        }
+        // SDL and the presentation surface may receive their size updates at different times.
+        if (matches_current(extent)) {
+            return {};
+        }
+        this->context.extent = extent;
+        if (extent.width == 0 || extent.height == 0) {
+            return {};
+        }
+        return this->make_swapchain(caps);
+    }
+    platform::RenderResult<void> VulkanSwapchain::make_swapchain(
+        const VkSurfaceCapabilitiesKHR& caps) {
+        ENISHI_VK_TRY(vkDeviceWaitIdle(this->context.device));
         std::uint32_t count = 0;
         ENISHI_VK_TRY(vkGetPhysicalDeviceSurfaceFormatsKHR(
             this->context.physical, this->surface, &count, nullptr));
@@ -294,23 +332,6 @@ namespace enishi::renderer::vulkan {
                 "Vulkan surface requires BGRA8_UNORM/SRGB_NONLINEAR");
         }
         this->color_format = format->format;
-        this->context.extent = caps.currentExtent;
-        if (this->context.extent.width == (std::numeric_limits<std::uint32_t>::max)()) {
-            int width = 0;
-            int height = 0;
-            if (!SDL_GetWindowSizeInPixels(this->window, &width, &height)) {
-                return foundation::Error(platform::RenderError::MakeError, SDL_GetError());
-            }
-            this->context.extent = {std::clamp(static_cast<std::uint32_t>((std::max)(width, 0)),
-                                        caps.minImageExtent.width,
-                                        caps.maxImageExtent.width),
-                std::clamp(static_cast<std::uint32_t>((std::max)(height, 0)),
-                    caps.minImageExtent.height,
-                    caps.maxImageExtent.height)};
-        }
-        if (this->context.extent.width == 0 || this->context.extent.height == 0) {
-            return {};
-        }
         this->destroy_swapchain();
         constexpr std::uint32_t MINIMUM_IMAGE_COUNT = 2;
         auto image_count = (std::max)(MINIMUM_IMAGE_COUNT, caps.minImageCount);

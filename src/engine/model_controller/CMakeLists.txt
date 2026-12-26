@@ -20,35 +20,10 @@ enishi_add_library(${PROJECT_NAME} ${SOURCES})
 
 # 以下依存設定
 
-set(DEPENDENCIES)
 include(FetchContent)
 
 FetchContent_Declare(ENISHI_DEBUG SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../debug)
 FetchContent_MakeAvailable(ENISHI_DEBUG)
-
-FetchContent_Declare(
-    ANIMATION
-    SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../animation
-)
-FetchContent_MakeAvailable(ANIMATION)
-
-FetchContent_Declare(
-    ASSETS_SYSTEM
-    SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../assets_system
-)
-FetchContent_MakeAvailable(ASSETS_SYSTEM)
-
-FetchContent_Declare(
-    SKINNING_SYSTEM
-    SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../skinning_system
-)
-FetchContent_MakeAvailable(SKINNING_SYSTEM)
-
-FetchContent_Declare(
-    IK_SYSTEM
-    SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../ik_system
-)
-FetchContent_MakeAvailable(IK_SYSTEM)
 
 FetchContent_Declare(
     PLATFORM
@@ -62,19 +37,6 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(COMPONENT)
 
-set(DEPENDENCIES
-    PUBLIC component
-    PUBLIC animation
-    PUBLIC assets_system
-    PUBLIC skinning_system
-    PUBLIC ik_system
-    PUBLIC physics
-    PUBLIC platform
-    PUBLIC engine_types
-    PUBLIC foundation
-    PUBLIC glm
-)
-
 
 #
 # 以降は触らなくて良い
@@ -83,7 +45,7 @@ set(DEPENDENCIES
 
 enishi_configure_library(${PROJECT_NAME}
     INCLUDE_DIRECTORIES src
-    LINK_DEPENDENCIES ${DEPENDENCIES}
+    PUBLIC_DEPENDENCIES component platform engine_types foundation glm
 )
 
 # MSVCコンパイラのホットリロードを有効に

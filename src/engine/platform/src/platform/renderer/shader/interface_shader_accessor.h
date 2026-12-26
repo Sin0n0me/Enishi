@@ -22,7 +22,7 @@ namespace enishi::platform {
         [[nodiscard]] virtual foundation::Option<const ShaderReflection&> get_shader_reflection(
             const types::HandleId handle) const noexcept = 0;
 
-        [[nodiscard]] virtual void remove_shader_reflection(
+        virtual void remove_shader_reflection(
             const types::HandleId handle) noexcept = 0;
     };
 } // namespace enishi::platform

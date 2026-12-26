@@ -27,7 +27,7 @@ namespace enishi::renderer::directx {
             void) noexcept = 0;
         [[nodiscard]] virtual std::tuple<types::HandleId, NativeTexture3D&> make_native_texture_3d(
             void) noexcept = 0;
-        [[nodiscard]] virtual void remove_native_texture(const types::HandleId handle) noexcept = 0;
+        virtual void remove_native_texture(const types::HandleId handle) noexcept = 0;
 
         [[nodiscard]] virtual foundation::Option<NativeTexture1D&> get_native_texture_1d(
             const types::HandleId handle) noexcept = 0;

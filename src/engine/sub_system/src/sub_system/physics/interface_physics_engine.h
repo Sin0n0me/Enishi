@@ -17,6 +17,6 @@ namespace enishi::sub_system {
 
         [[nodiscard]] virtual const IPhysicsWorld* get_world(void) const noexcept = 0;
 
-        [[nodiscard]] virtual void update(const types::DeltaTime& delta_time) const noexcept = 0;
+        virtual void update(const types::DeltaTime& delta_time) const noexcept = 0;
     };
 } // namespace enishi::sub_system

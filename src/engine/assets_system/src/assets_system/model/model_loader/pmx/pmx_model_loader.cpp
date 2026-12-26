@@ -1,11 +1,16 @@
 #include "pmx_model_loader.h"
 #include "../../../utility/binary_reader.h"
 #include "pmx_reader.h"
+#include "pmx_validation.h"
 
 namespace enishi::assets_system {
     foundation::Result<PMXData, AssetError> PMXModelLoader::parse(
         std::span<const std::uint8_t> bytes) {
         return parse_pmx(bytes);
+    }
+
+    foundation::Result<void, AssetError> PMXModelLoader::validate(const PMXData& data) {
+        return pmx::validate(data);
     }
 
     foundation::Result<ModelVariant, AssetError> PMXModelLoader::load(

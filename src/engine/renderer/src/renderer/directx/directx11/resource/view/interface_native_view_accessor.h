@@ -24,7 +24,7 @@ namespace enishi::renderer::directx {
         make_native_shader_resource_view(void) noexcept = 0;
         [[nodiscard]] virtual std::tuple<types::HandleId, NativeUnorderedAccessView&>
         make_native_unordered_access_view(void) noexcept = 0;
-        [[nodiscard]] virtual void remove_native_view(const types::HandleId handle) noexcept = 0;
+        virtual void remove_native_view(const types::HandleId handle) noexcept = 0;
 
         [[nodiscard]] virtual foundation::Option<const NativeDepthStencilView&>
         get_native_depth_stencil_view(const types::HandleId handle) const noexcept = 0;

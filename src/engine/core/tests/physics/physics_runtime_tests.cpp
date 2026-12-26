@@ -1,6 +1,9 @@
-#include "../test_runner.h"
+#include "bullet_converter_tests.h"
+#include <test_support/test_runner.h>
+#include <core/system/animation/model_event_impulse.h>
 #include <cstdlib>
 #include <iostream>
+#include <memory>
 #include <physics/bullet3/converter/bullet_converter.h>
 #include <physics/bullet3/motion_state/dynamic/mmd_dynamic_and_bone_merge_motion_state.h>
 #include <physics/bullet3/motion_state/kinematic/mmd_kinematic_motion_state.h>
@@ -56,10 +59,10 @@ namespace {
             wrapper.set_active(true);
             wrapper.reset_transform();
             btDefaultCollisionConfiguration collision;
-            btCollisionDispatcher dispatcher(&collision);
+            const auto dispatcher = std::make_unique<btCollisionDispatcher>(&collision);
             btDbvtBroadphase broadphase;
             btSequentialImpulseConstraintSolver solver;
-            btDiscreteDynamicsWorld world(&dispatcher, &broadphase, &solver, &collision);
+            btDiscreteDynamicsWorld world(dispatcher.get(), &broadphase, &solver, &collision);
             world.setGravity(btVector3(0, 0, 0));
             world.addRigidBody(body.get());
             for (int frame = 0; frame < SETTLE_FRAMES; ++frame) {
@@ -67,6 +70,13 @@ namespace {
                 wrapper.sync_animation();
                 world.stepSimulation(STEP, 1, STEP);
                 wrapper.apply_global_transform();
+            }
+            if (body->isActive()) {
+                std::cerr << "Sleep failure: kind=" << static_cast<int>(kind)
+                          << ", activation=" << body->getActivationState()
+                          << ", deactivation_time=" << body->getDeactivationTime()
+                          << ", linear_speed=" << body->getLinearVelocity().length()
+                          << ", angular_speed=" << body->getAngularVelocity().length() << '\n';
             }
             check(!body->isActive(),
                 "stationary bodies must sleep despite animation synchronization");
@@ -128,6 +138,28 @@ namespace {
             "kinematic state follows current animation");
     }
 
+    void event_impulse_tests(sub_system::IPhysicsWorld& world,
+        const types::PhysicsRigidBody& body,
+        const types::PhysicsHandle& handle) {
+        component::PhysicsBodiesComponent state;
+        state.rigid_bodies.push_back(body);
+        const auto bone = body.relate_bone_index;
+        types::ModelClickSettings click;
+        click.push_states.clear();
+        const auto filtered = core::apply_model_impulse(world, state, bone, {}, &click);
+        check(filtered.is_ok() && !filtered.unwrap() && click.last_result == "No matching body",
+            "click filter runs before handle lookup");
+        check(core::apply_model_impulse(world, state, bone, {}, nullptr).is_err(),
+            "non-click events report missing dynamic handles");
+        state.rigid_bodies.front().kind = types::RigidBodyKind::Kinematic;
+        const auto skipped = core::apply_model_impulse(world, state, bone, {}, nullptr);
+        check(skipped.is_ok() && !skipped.unwrap(), "kinematic targets need no impulse handle");
+        state.rigid_bodies.front() = body;
+        state.handles.push_back(handle);
+        const auto applied = core::apply_model_impulse(world, state, bone, {}, nullptr);
+        check(applied.is_ok() && applied.unwrap(), "non-click impulse reaches Bullet");
+    }
+
     void world_tests() {
         auto config = std::make_shared<physics::PhysicsWorldConfig>();
         config->set_updatable(true);
@@ -151,6 +183,7 @@ namespace {
         body.group_mask = UINT16_MAX;
         const auto handle = world.add_rigid_body(object.unwrap(), body, cache, updater, view);
         check(handle.is_ok(), "link native body and motion state to registered handles");
+        event_impulse_tests(world, body, handle.unwrap());
         check(world.apply_impulse(handle.unwrap(), {}).is_ok(), "resolve body impulse handle");
         check(world.apply_impulse(object.unwrap(), {}).is_err(), "reject object as impulse target");
         check(world.apply_impulse({}, {}).is_err(), "reject missing impulse target");
@@ -169,6 +202,7 @@ namespace {
 } // namespace
 
 int main() {
+    tests::run_test("bullet_converter_tests", bullet_converter_tests);
     extern void physics_object_tests();
     tests::run_test("physics_object_tests", physics_object_tests);
     extern void impulse_playback_tests();

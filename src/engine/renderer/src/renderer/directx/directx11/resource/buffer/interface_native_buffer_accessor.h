@@ -17,7 +17,7 @@ namespace enishi::renderer::directx {
 
         [[nodiscard]] virtual std::tuple<types::HandleId, NativeBuffer&> make_native_buffer(
             void) noexcept = 0;
-        [[nodiscard]] virtual void remove_native_buffer(const types::HandleId handle) noexcept = 0;
+        virtual void remove_native_buffer(const types::HandleId handle) noexcept = 0;
         [[nodiscard]] virtual foundation::Option<NativeBuffer&> get_native_buffer(
             const types::HandleId handle) noexcept = 0;
         [[nodiscard]] virtual foundation::Option<const NativeBuffer&> get_native_buffer(

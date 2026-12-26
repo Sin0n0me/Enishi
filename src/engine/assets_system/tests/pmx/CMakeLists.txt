@@ -14,11 +14,10 @@ add_executable(pmx_tests
     "${ENGINE_ROOT}/renderer/src/renderer/common/converter/skinned_vertices.cpp"
     "${ASSETS_ROOT}/model/model_loader/pmx/pmx_model_loader.cpp"
     "${ASSETS_ROOT}/model/model_loader/pmx/pmx_reader.cpp"
-    "${ASSETS_ROOT}/model/model_loader/pmx/pmx_validation.cpp"
-    "${ASSETS_ROOT}/model/model_loader/pmx/pmx_runtime_support.cpp"
-    "${ASSETS_ROOT}/model/model_loader/pmx/pmx_to_model_data.cpp"
     "${ASSETS_ROOT}/utility/binary_reader.cpp"
 )
+include("${CMAKE_CURRENT_LIST_DIR}/ConversionSources.cmake")
+enishi_add_pmx_conversion_sources(pmx_tests)
 target_compile_features(pmx_tests PRIVATE cxx_std_23)
 target_include_directories(pmx_tests PRIVATE
     "${ENGINE_ROOT}/assets_system/src"
@@ -32,3 +31,6 @@ if(MSVC)
 endif()
 enable_testing()
 add_test(NAME pmx_tests COMMAND pmx_tests)
+
+include("${CMAKE_CURRENT_LIST_DIR}/../../../test_support/test_support.cmake")
+target_link_libraries(pmx_tests PRIVATE enishi_test_support)

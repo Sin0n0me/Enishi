@@ -3,7 +3,10 @@
 namespace enishi::renderer::vulkan {
     class VulkanSwapchain final {
       private:
+        enum class SwapchainUpdate { CheckSize, Recreate };
+
         VulkanDevice& context;
+        bool acquired_suboptimal = false;
         bool main_recording = false;
         glm::vec4 frame_clear_color{};
         SDL_Window* window; // Borrowed; the application owns the window.
@@ -40,7 +43,8 @@ namespace enishi::renderer::vulkan {
         void destroy_swapchain();
         platform::RenderResult<void> make_depth();
         platform::RenderResult<void> make_render_pass();
-        platform::RenderResult<void> make_swapchain();
+        platform::RenderResult<void> update_swapchain(SwapchainUpdate update);
+        platform::RenderResult<void> make_swapchain(const VkSurfaceCapabilitiesKHR& caps);
         platform::RenderResult<void> make_framebuffers();
         platform::RenderResult<void> record_readback(const VulkanBuffer& buffer);
     };
