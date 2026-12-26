@@ -22,21 +22,21 @@ def object_id(function):
     return value.value
 
 
-def program(directory, vertex, fragment):
-    result = gl("glCreateProgram", U)()
-    for filename, stage in ((vertex, 0x8B31), (fragment, 0x8B30)):
-        source = (directory / filename).read_bytes()
-        shader = gl("glCreateShader", U, U)(stage)
-        text = c.c_char_p(source)
-        gl("glShaderSource", None, U, I, c.POINTER(c.c_char_p), P)(shader, 1, c.byref(text), None)
-        gl("glCompileShader", None, U)(shader)
-        status = I()
-        gl("glGetShaderiv", None, U, U, c.POINTER(I))(shader, 0x8B81, c.byref(status))
-        log = c.create_string_buffer(8192)
-        gl("glGetShaderInfoLog", None, U, I, P, P)(shader, len(log), None, log)
-        check(status.value == 1, filename + ": " + log.value.decode())
-        gl("glAttachShader", None, U, U)(result, shader)
-        gl("glDeleteShader", None, U)(shader)
+def compile_shader(path, stage):
+    source = path.read_bytes()
+    shader = gl("glCreateShader", U, U)(stage)
+    text = c.c_char_p(source)
+    gl("glShaderSource", None, U, I, c.POINTER(c.c_char_p), P)(shader, 1, c.byref(text), None)
+    gl("glCompileShader", None, U)(shader)
+    status = I()
+    gl("glGetShaderiv", None, U, U, c.POINTER(I))(shader, 0x8B81, c.byref(status))
+    log = c.create_string_buffer(8192)
+    gl("glGetShaderInfoLog", None, U, I, P, P)(shader, len(log), None, log)
+    check(status.value == 1, str(path) + ": " + log.value.decode())
+    return shader
+
+
+def link_program(result):
     gl("glLinkProgram", None, U)(result)
     status = I()
     gl("glGetProgramiv", None, U, U, c.POINTER(I))(result, 0x8B82, c.byref(status))
@@ -45,6 +45,15 @@ def program(directory, vertex, fragment):
     check(status.value == 1, log.value.decode())
     gl("glUseProgram", None, U)(result)
     return result
+
+
+def program(directory, vertex, fragment):
+    result = gl("glCreateProgram", U)()
+    for filename, stage in ((vertex, 0x8B31), (fragment, 0x8B30)):
+        shader = compile_shader(directory / filename, stage)
+        gl("glAttachShader", None, U, U)(result, shader)
+        gl("glDeleteShader", None, U)(shader)
+    return link_program(result)
 
 
 def bind_texture(unit, texture):

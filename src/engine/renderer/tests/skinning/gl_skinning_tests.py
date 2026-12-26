@@ -10,7 +10,7 @@ import struct
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "opengl/support"))
-from gl_resources import identity
+from gl_resources import compile_shader, identity, link_program
 from gl_test_context import gl, run_with_context
 from gl_test_checks import check
 
@@ -68,35 +68,15 @@ def run_transform_feedback_tests(directory):
     uint = c.c_uint
     integer = c.c_int
     pointer = c.c_void_p
-    create_shader = gl("glCreateShader", uint, uint)
-    shader = create_shader(0x8B31)  # GL_VERTEX_SHADER
-    source = (directory / "vs_model_gl.glsl").read_bytes()
-    source_pointer = c.c_char_p(source)
-    gl("glShaderSource", None, uint, integer, c.POINTER(c.c_char_p), pointer)(shader, 1, c.byref(source_pointer), None)
-    gl("glCompileShader", None, uint)(shader)
-    status = integer()
-    gl("glGetShaderiv", None, uint, uint, c.POINTER(integer))(shader, 0x8B81, c.byref(status))
-    log = c.create_string_buffer(8192)
-    gl("glGetShaderInfoLog", None, uint, integer, pointer, pointer)(shader, len(log), None, log)
-    check(status.value == 1, log.value.decode())
-    fragment = create_shader(0x8B30)  # GL_FRAGMENT_SHADER
-    fragment_source = (directory / "ps_model_gl.glsl").read_bytes()
-    fragment_pointer = c.c_char_p(fragment_source)
-    gl("glShaderSource", None, uint, integer, c.POINTER(c.c_char_p), pointer)(fragment, 1, c.byref(fragment_pointer), None)
-    gl("glCompileShader", None, uint)(fragment)
-    gl("glGetShaderiv", None, uint, uint, c.POINTER(integer))(fragment, 0x8B81, c.byref(status))
-    gl("glGetShaderInfoLog", None, uint, integer, pointer, pointer)(fragment, len(log), None, log)
-    check(status.value == 1, log.value.decode())
+    shader = compile_shader(directory / "vs_model_gl.glsl", 0x8B31)
+    # Validate the fragment stage separately. Feedback only captures vertex outputs.
+    fragment = compile_shader(directory / "ps_model_gl.glsl", 0x8B30)
     gl("glDeleteShader", None, uint)(fragment)
     program = gl("glCreateProgram", uint)()
     gl("glAttachShader", None, uint, uint)(program, shader)
     varyings = (c.c_char_p * 2)(b"view_position", b"view_normal")
     gl("glTransformFeedbackVaryings", None, uint, integer, c.POINTER(c.c_char_p), uint)(program, 2, varyings, 0x8C8C)
-    gl("glLinkProgram", None, uint)(program)
-    gl("glGetProgramiv", None, uint, uint, c.POINTER(integer))(program, 0x8B82, c.byref(status))
-    gl("glGetProgramInfoLog", None, uint, integer, pointer, pointer)(program, len(log), None, log)
-    check(status.value == 1, log.value.decode())
-    gl("glUseProgram", None, uint)(program)
+    link_program(program)
     buffers = (uint * 4)()
     gl("glGenBuffers", None, integer, c.POINTER(uint))(4, buffers)
     bind = gl("glBindBuffer", None, uint, uint)

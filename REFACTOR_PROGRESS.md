@@ -34,3 +34,4 @@ PMX-01（高・COMPLETED）：pmx/conversion に材質とテクスチャ取得�
 検証基準：D3D11-VIEW-01 後の Windows Debug は35/35成功（67.36秒）。PMX 分離前の Linux GCC 15 Release で pmd、pmx、vrm、morphs、materials、animation、bone_layers、ik が全て成功。
 PMX-TEST-01（COMPLETED）：PMX と bone_layers が個別に列挙していた変換実装5件を assets_system/tests/pmx/ConversionSources.cmake に集約。Windows 全体再ビルドと ctest -R "pmx_tests|bone_layer_tests|physics_runtime_tests" が3/3成功（34.96秒）。
 GL-TEST-01（COMPLETED）：共通の WGL・CGL・EGL、診断、検査、描画リソースを renderer/tests/opengl/support に集約。crack → shadow → skinning のテスト間 import を解消。既存の起動パスとモデル専用設定を保持。Python 24ファイルの構文検査、Linux EGL コンテキスト6件と生成した GLSL の shadow・skinning・crack の実描画が成功。Windows DirectX 統合構成でも PMX-TEST-01 後の35/35成功（94.67秒）。
+GL-TEST-02（COMPLETED）：gl_resources.py でコンパイル、リンクと失敗ログを共通化。Transform Feedback の varying 指定順とフラグメント単独検査を維持。Linux Mesa EGL の3描画テストが再度成功。
