@@ -49,8 +49,7 @@ namespace enishi::physics::bullet3 {
             mapped.unwrap().resource, types::PhysicsHandleType::PhysicsObject);
     }
 
-    foundation::VoidResult<sub_system::PhysicsError> enishi::physics::bullet3::PhysicsWorld::init(
-        void) {
+    foundation::VoidResult<sub_system::PhysicsError> PhysicsWorld::init(void) {
         auto& info = this->world->getSolverInfo();
         info.m_numIterations = 10;
         info.m_solverMode = btSolverMode::SOLVER_SIMD;
@@ -83,13 +82,13 @@ namespace enishi::physics::bullet3 {
                     shape.get(),
                     btVector3(0, 0, 0),
                 }));
-        world->addRigidBody(rigid_body.get());
+        this->world->addRigidBody(rigid_body.get());
 
         {
-            auto filter_callback = std::make_unique<FilterCallback>();
-            filter_callback->add_proxy(rigid_body->getBroadphaseProxy());
-            this->filter_callback = std::move(filter_callback);
-            world->getPairCache()->setOverlapFilterCallback(this->filter_callback.get());
+            auto ground_filter = std::make_unique<FilterCallback>();
+            ground_filter->add_proxy(rigid_body->getBroadphaseProxy());
+            this->filter_callback = std::move(ground_filter);
+            this->world->getPairCache()->setOverlapFilterCallback(this->filter_callback.get());
         }
 
         return {};
