@@ -40,6 +40,8 @@ add_library(bone_layer_runtime STATIC
     "${ENGINE_ROOT}/debug/src/debug/log/logger.cpp"
     "${ENGINE_ROOT}/debug/src/debug/log/log_entry.cpp"
     "${ENGINE_ROOT}/debug/src/debug/log/log_level.cpp"
+    "${PMX_ROOT}/conversion/materials.cpp"
+    "${PMX_ROOT}/conversion/physics.cpp"
     "${PMX_ROOT}/pmx_to_model_data.cpp" "${PMX_ROOT}/pmx_validation.cpp"
     "${PMX_ROOT}/pmx_runtime_support.cpp")
 target_compile_features(bone_layer_runtime PUBLIC cxx_std_23)
