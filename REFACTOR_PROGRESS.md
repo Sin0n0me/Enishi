@@ -43,3 +43,4 @@ API-01（中・COMPLETED、15ヘッダーを変更前と照合し属性以外一
 PMX-02（高・COMPLETED、5検証ブロックの処理と文字列順序は旧版と一致。Windows 全体ビルドと PMX・bone_layer・physics_runtime の3/3成功）：検証を pmx_validation.h/.cpp に独立させて loader への逆依存を解消。公開 validate とエラー順序を保ち、PMX・ボーンのテストで照合する。
 VMD-01（中・COMPLETED、Windows 全体ビルドと animation_runtime、pose、cursor の3/3成功。clang-format 検査成功）：FrameConverter の別ソースにあった IK とモーフの変換を専用ヘッダーと実装へ分離。3種類のキーフレームを全コピーする重複ソートをインデックス順序に集約し、同フレームの優先順を検証する。
 VMD-TEST-01（中・COMPLETED、49cfca3、Windows animation_runtime_tests 成功。4テストの前方宣言を対応ヘッダーに置換）：同一フレームのモーフと IK で後勝ち、重複排除、入力順の保持を検証。
+PHYSICS-01（中・COMPLETED、Windows 再リンク、physics_runtime_tests と bone_layer_tests の2/2成功。既存の C4458 は別対応）：PhysicsWorld の実装を1対1に戻し、ジョイントの付け外し条件とインパルスの検証・適用を専用関数に分離。既存 physics_runtime_tests の無効ハンドル、表示切替とインパルスで照合する。
