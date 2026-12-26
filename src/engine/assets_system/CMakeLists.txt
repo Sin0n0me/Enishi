@@ -4,7 +4,6 @@ project(assets_system)
 include(${CMAKE_CURRENT_LIST_DIR}/../cmake/EnishiLibrary.cmake)
 
 # 依存設定
-set(DEPENDENCIES)
 set(ASSET_DEPENDENT_LIBS "${CMAKE_BINARY_DIR}/libs")
 include(FetchContent)
 
@@ -44,13 +43,6 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(MINI_AUDIO)
 
-set(DEPENDENCIES
-    PUBLIC miniaudio
-    PUBLIC foundation
-    PUBLIC engine_types
-    PUBLIC ${ASSET_DEPENDENT_LIBS}
-)
-
 #
 # 以降は触らなくて良い
 #
@@ -71,7 +63,7 @@ file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS
 enishi_add_library(${PROJECT_NAME} ${SOURCES})
 enishi_configure_library(${PROJECT_NAME}
     INCLUDE_DIRECTORIES src ${ASSET_DEPENDENT_LIBS}
-    PUBLIC_DEPENDENCIES ${DEPENDENCIES}
+    PUBLIC_DEPENDENCIES miniaudio foundation engine_types
 )
 
 # MSVCコンパイラのホットリロードを有効に

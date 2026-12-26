@@ -19,3 +19,4 @@ BUILD-01 の比較には一時ディレクトリの言語非依存 CMake プロ�
 Windows の追加検証では VS 2026 開発環境 + Ninja + cl で全体の C++23 機能検査に成功。CMAKE_PREFIX_PATH に既設 vcpkg を指定して ICU を解決。新規オフライン構成は SDL3 ターゲット・ImGui ソース不足で生成失敗。INPUT-01 の単独構文検査も GLM ヘッダー不足で未完。Foundation のランタイムスイートは独立して実行できる。
 
 VERIFY-01 追記：既存依存取得を有効にして Windows の一時ビルド先（TEMP/enishi-refactor-app-msvc-ninja）の構成を開始（セッション 12704）。取得した GLM 1.0.3 を使い model_window_input.cpp の MSVC /Zs 検査が成功。Rust staticlib と本物の musubu_bridge.h で C++ ホストをリンク・実行し、構造体の型名、子の順序・名前・値、範囲外の子と null ソースのエラー文字列を確認した。
+ASSET-BUILD-01：Windows 全体構成で assets_system が libs ディレクトリを PUBLIC リンク対象に含めていたため5ターゲットで警告。ヘッダー検索パスを維持し、リンク対象を miniaudio、foundation、engine_types に限定した。共通テスト有効のオフライン再構成と生成が成功し、この5件の警告が解消。
