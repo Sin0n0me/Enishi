@@ -1,3 +1,4 @@
+#include "vmd_expression_tests.h"
 #include <test_support/test_runner.h>
 #include <animation/converter/vmd/vmd_converter.h>
 #include <animation/sampling/keyframe_interpolator.h>
@@ -7,6 +8,7 @@
 #include <cstring>
 #include <iostream>
 #include <limits>
+#include <vector>
 
 using namespace enishi;
 
@@ -45,6 +47,34 @@ void vmd_expression_tests() {
     check(value.ik_tracks.size() == 1 && value.ik_tracks[0].bone_index == 0 &&
               !value.ik_tracks[0].flags[0],
         "IK state is bound to controller bone");
+
+    constexpr float REPLACEMENT_WEIGHT = 0.25f;
+    auto replacement = last;
+    replacement.weight = REPLACEMENT_WEIGHT;
+    source.morph_key_frames.push_back(replacement);
+    auto early = ik;
+    early.frame = 0;
+    source.iks.push_back(early);
+    ik.ik_infos.front().flag = 1;
+    source.iks.push_back(ik);
+
+    const auto merged = animation::FrameConverter::convert_clip_data(&bones, &morphs, source);
+    check(merged.is_ok(), "convert duplicate morph and IK keys");
+    const auto& result = merged.unwrap();
+    check(result.morph_tracks.size() == 1 && result.ik_tracks.size() == 1,
+        "duplicate keys remain in a single track per target");
+    const auto& weights = result.morph_tracks.front().weights;
+    check(weights.times == std::vector<float>{0, 2} &&
+              weights.values == std::vector<float>{first.weight, REPLACEMENT_WEIGHT},
+        "the last morph key at the same time replaces the earlier value");
+    const auto& switches = result.ik_tracks.front();
+    check(switches.times == std::vector<float>{0, 3} &&
+              switches.flags == std::vector<bool>{false, true},
+        "the last IK switch at the same time replaces the earlier flag");
+    check(source.morph_key_frames.front().frame == last.frame &&
+              source.iks.front().frame == ik.frame && source.iks.front().ik_infos.front().flag == 0,
+        "conversion preserves unsorted input and the overwritten key");
+
     source.morph_key_frames[0].weight = std::numeric_limits<float>::quiet_NaN();
     check(animation::FrameConverter::convert_clip_data(&bones, &morphs, source).is_err(),
         "invalid weight is propagated");

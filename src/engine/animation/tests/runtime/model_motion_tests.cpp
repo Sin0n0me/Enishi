@@ -1,3 +1,4 @@
+#include "model_motion_tests.h"
 #include <test_support/test_runner.h>
 #include <assets_system/animation/vmd/vmd_file_struct.h>
 #include <component/morph_component.h>

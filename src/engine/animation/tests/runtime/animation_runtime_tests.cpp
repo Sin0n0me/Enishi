@@ -1,3 +1,7 @@
+#include "clip_sampler_tests.h"
+#include "model_motion_tests.h"
+#include "vmd_expression_tests.h"
+#include "vmd_loader_tests.h"
 #include <test_support/test_runner.h>
 #include <animation/converter/vmd/vmd_converter.h>
 #include <animation/sampling/keyframe_interpolator.h>
@@ -51,11 +55,6 @@ namespace {
             "step switches at exact key time");
     }
 } // namespace
-
-void vmd_expression_tests();
-void vmd_loader_tests();
-void clip_sampler_tests();
-void model_motion_tests();
 
 int main() {
     vmd_expression_tests();

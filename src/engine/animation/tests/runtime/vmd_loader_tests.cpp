@@ -1,3 +1,4 @@
+#include "vmd_loader_tests.h"
 #include <test_support/test_runner.h>
 #include <assets_system/animation/vmd/vmd_loader.h>
 #include <cstdlib>

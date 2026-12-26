@@ -1,3 +1,4 @@
+#include "clip_sampler_tests.h"
 #include <test_support/test_runner.h>
 #include <animation/playback/animation_controller.h>
 #include <animation/sampling/clip_sampler.h>

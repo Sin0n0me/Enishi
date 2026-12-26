@@ -42,3 +42,4 @@ VERIFY-01（継続）：Linux の PMX・bone_layers は共通化後も成功。W
 API-01（中・COMPLETED、15ヘッダーを変更前と照合し属性以外一致。Windows 全体ビルドと35/35成功、82.05秒。Linux の新 enishi-shell も PTY とパイプで成功）：GCC が警告する void 返却の virtual 関数16宣言の無効な属性のみ除去。戻り値がある宣言を保持し、差分比較と再ビルドで検証する。
 PMX-02（高・COMPLETED、5検証ブロックの処理と文字列順序は旧版と一致。Windows 全体ビルドと PMX・bone_layer・physics_runtime の3/3成功）：検証を pmx_validation.h/.cpp に独立させて loader への逆依存を解消。公開 validate とエラー順序を保ち、PMX・ボーンのテストで照合する。
 VMD-01（中・COMPLETED、Windows 全体ビルドと animation_runtime、pose、cursor の3/3成功。clang-format 検査成功）：FrameConverter の別ソースにあった IK とモーフの変換を専用ヘッダーと実装へ分離。3種類のキーフレームを全コピーする重複ソートをインデックス順序に集約し、同フレームの優先順を検証する。
+VMD-TEST-01（中・COMPLETED、49cfca3、Windows animation_runtime_tests 成功。4テストの前方宣言を対応ヘッダーに置換）：同一フレームのモーフと IK で後勝ち、重複排除、入力順の保持を検証。
