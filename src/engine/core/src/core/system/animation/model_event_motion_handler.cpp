@@ -1,4 +1,5 @@
 #include "model_event_motion_handler.h"
+#include "model_event_impulse.h"
 #include <component/physics_bodies_component.h>
 #include <debug/log/logger.h>
 #include <limits>
@@ -14,6 +15,30 @@ namespace enishi::core {
         , rules(std::move(rules))
         , click_settings(std::move(click_settings))
         , physics(std::move(physics)) {
+    }
+
+    foundation::Result<bool, ModelEventError> ModelEventMotionHandler::apply_impulse(
+        types::HandleId entity, const ModelMotionEvent& event, const ModelEventMotionRule& rule) {
+        if (!event.bone.has_value() || !event.position.has_value()) {
+            return false;
+        }
+        if (this->physics == nullptr) {
+            return foundation::Error(ModelEventError::PhysicsFailed, "Physics world is missing");
+        }
+        const auto bodies = this->registry->get<component::PhysicsBodiesComponent>(entity);
+        if (bodies.is_none() || !bodies.unwrap().enabled || !bodies.unwrap().simulation_enabled ||
+            !this->physics->get_config_reader()->can_update()) {
+            if (event.kind == "click") {
+                this->click_settings->last_result = "Physics disabled or bodies unavailable";
+            }
+            return false;
+        }
+        const auto& state = bodies.unwrap();
+        types::RigidBodyImpulse impulse;
+        impulse.world_velocity = {rule.impulse[0], rule.impulse[1], rule.impulse[2]};
+        impulse.world_position = event.position;
+        auto* click = event.kind == "click" ? this->click_settings.get() : nullptr;
+        return apply_model_impulse(*this->physics, state, *event.bone, impulse, click);
     }
 
     const ModelEventMotionRule* ModelEventMotionHandler::select_rule(

@@ -15,7 +15,7 @@ namespace enishi::renderer::directx {
 
         [[nodiscard]] virtual std::tuple<types::HandleId, NativeViewport&> make_native_viewport(
             void) noexcept = 0;
-        [[nodiscard]] virtual void remove_native_viewport(
+        virtual void remove_native_viewport(
             const types::HandleId handle) noexcept = 0;
 
         [[nodiscard]] virtual foundation::Option<NativeViewport&> get_native_viewport(

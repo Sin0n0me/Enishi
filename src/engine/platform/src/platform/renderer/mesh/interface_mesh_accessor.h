@@ -15,7 +15,7 @@ namespace enishi::platform {
 
         [[nodiscard]] virtual std::tuple<types::HandleId, MeshHandles&> make_mesh_handles(
             void) noexcept = 0;
-        [[nodiscard]] virtual void remove_mesh_handles(const types::HandleId handle) noexcept = 0;
+        virtual void remove_mesh_handles(const types::HandleId handle) noexcept = 0;
         [[nodiscard]] virtual foundation::Option<MeshHandles&> get_mesh_handle(
             const types::HandleId handle) noexcept = 0;
         [[nodiscard]] virtual foundation::Option<const MeshHandles&> get_mesh_handle(

@@ -1,3 +1,4 @@
+#include <test_support/result_checks.h>
 #include "vulkan_render_tests.h"
 #include "render_pass_test.h"
 #include "shadow_render_test.h"
@@ -10,6 +11,7 @@
 #include <engine_types/renderer/uniform_buffer/bones.h>
 #include <engine_types/renderer/uniform_buffer/camera.h>
 #include <engine_types/renderer/uniform_buffer/material.h>
+#include <format>
 #include <fstream>
 #include <glm/gtc/matrix_transform.hpp>
 #include <imgui.h>
@@ -26,25 +28,9 @@ namespace {
     constexpr std::size_t CHANNELS = 4;
     constexpr std::size_t MINIMUM_LIT_PIXELS = 1000;
     constexpr std::uint32_t HIGH_BONE_INDEX = 600;
-    void require(bool condition, const char* message) {
-        if (!condition) {
-            std::cerr << message << '\n';
-            std::exit(EXIT_FAILURE);
-        }
-    }
-    template <class T> T take(platform::RenderResult<T>&& result) {
-        if (result.is_err()) {
-            std::cerr << result.unwrap_err().get_message() << '\n';
-            std::exit(EXIT_FAILURE);
-        }
-        return std::move(result.unwrap_mut());
-    }
-    void success(platform::RenderResult<void>&& result) {
-        if (result.is_err()) {
-            std::cerr << result.unwrap_err().get_message() << '\n';
-            std::exit(EXIT_FAILURE);
-        }
-    }
+    using enishi::tests::require;
+    using enishi::tests::take;
+    using enishi::tests::success;
     types::ShaderData shader(const char* name) {
         std::ifstream input(
             std::filesystem::path(VULKAN_SHADER_DIRECTORY) / name, std::ios::binary);
@@ -234,26 +220,67 @@ namespace {
     }
     void resize_test(renderer::vulkan::VulkanRenderer& renderer, SDL_Window* window) {
         constexpr int RESIZED_WIDTH = 320;
-        constexpr int MAXIMUM_FRAMES = 3;
-        require(SDL_SetWindowSize(window, RESIZED_WIDTH, HEIGHT), SDL_GetError());
-        SDL_PumpEvents();
-        const auto device = renderer.get_native_context();
-        for (int frame = 0; frame < MAXIMUM_FRAMES; ++frame) {
-            renderer.get_command_encoder()->setup_views();
-            success(device->end_frame());
+        constexpr Uint64 RESIZE_TIMEOUT_MS = 5000;
+        constexpr Uint32 POLL_INTERVAL_MS = 10;
+        if (!SDL_SetWindowSize(window, RESIZED_WIDTH, HEIGHT)) {
+            require(false, SDL_GetError());
         }
-        require(device->extent.width == RESIZED_WIDTH && device->extent.height == HEIGHT,
-            "Swapchain did not follow window resize");
+        const auto device = renderer.get_native_context();
+        int width = 0;
+        int height = 0;
+        int pixel_width = 0;
+        int pixel_height = 0;
+        const auto start = SDL_GetTicks();
+        // The window manager and Vulkan surface can observe the resize on different frames.
+        while (SDL_GetTicks() - start < RESIZE_TIMEOUT_MS) {
+            SDL_PumpEvents();
+            if (!SDL_GetWindowSize(window, &width, &height) ||
+                !SDL_GetWindowSizeInPixels(window, &pixel_width, &pixel_height)) {
+                require(false, SDL_GetError());
+            }
+            if (width == RESIZED_WIDTH && height == HEIGHT && pixel_width > 0 && pixel_height > 0) {
+                success(device->begin_frame({}));
+                const bool acquired_resized_frame =
+                    device->recording && device->extent.width == static_cast<Uint32>(pixel_width) &&
+                    device->extent.height == static_cast<Uint32>(pixel_height);
+                success(device->end_frame());
+                if (acquired_resized_frame) {
+                    return;
+                }
+            }
+            SDL_Delay(POLL_INTERVAL_MS);
+        }
+        const auto message = std::format(
+            "Resize timed out: requested {}x{}, window {}x{}, pixels {}x{}, swapchain {}x{}",
+            RESIZED_WIDTH,
+            HEIGHT,
+            width,
+            height,
+            pixel_width,
+            pixel_height,
+            device->extent.width,
+            device->extent.height);
+        require(false, message.c_str());
     }
 } // namespace
 int enishi::renderer::tests::run_vulkan_render_tests() {
     require(SDL_Init(SDL_INIT_VIDEO), SDL_GetError());
     const auto window = std::unique_ptr<SDL_Window, decltype(&SDL_DestroyWindow)>(
-        SDL_CreateWindow(
-            "Vulkan rendering validation", WIDTH, HEIGHT, SDL_WINDOW_VULKAN | SDL_WINDOW_HIDDEN),
+        SDL_CreateWindow("Vulkan rendering validation",
+            WIDTH,
+            HEIGHT,
+            SDL_WINDOW_VULKAN | SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE),
         SDL_DestroyWindow);
     require(window != nullptr, SDL_GetError());
     auto renderer = take(renderer::vulkan::VulkanRenderInitializer{}.init(window.get(), true));
+    VkPhysicalDeviceProperties properties{};
+    vkGetPhysicalDeviceProperties(renderer->get_native_context()->physical, &properties);
+    std::cout << "Vulkan rendering device: " << properties.deviceName << std::endl;
+#if defined(__APPLE__)
+    require(properties.deviceType == VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU ||
+                properties.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU,
+        "macOS rendering tests require a Metal GPU; a software device is not sufficient");
+#endif
     require(render_pass_test(renderer), "Application render-pass construction failed");
     const auto vertex = shader("vs_model_vk.spv");
     const auto fragment = shader("ps_model_vk.spv");

@@ -4,7 +4,6 @@ find_path(GLM_INCLUDE_DIR glm/glm.hpp REQUIRED)
 find_path(ICU_INCLUDE_DIR unicode/unistr.h REQUIRED)
 set(ENGINE_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../..")
 set(CORE_ROOT "${ENGINE_ROOT}/core/src/core")
-set(PMX_ROOT "${ENGINE_ROOT}/assets_system/src/assets_system/model/model_loader/pmx")
 file(GLOB SKINNING_SOURCES CONFIGURE_DEPENDS "${ENGINE_ROOT}/skinning_system/src/skinning_system/*/*.cpp")
 file(GLOB CURSOR_SOURCES CONFIGURE_DEPENDS "${CORE_ROOT}/system/animation/cursor*.cpp")
 file(GLOB_RECURSE PROCEDURAL_SOURCES CONFIGURE_DEPENDS "${ENGINE_ROOT}/animation/src/animation/procedural/*.cpp")
@@ -39,9 +38,9 @@ add_library(bone_layer_runtime STATIC
     "${ENGINE_ROOT}/engine_types/src/engine_types/assets/model/addons/bone.cpp"
     "${ENGINE_ROOT}/debug/src/debug/log/logger.cpp"
     "${ENGINE_ROOT}/debug/src/debug/log/log_entry.cpp"
-    "${ENGINE_ROOT}/debug/src/debug/log/log_level.cpp"
-    "${PMX_ROOT}/pmx_to_model_data.cpp" "${PMX_ROOT}/pmx_validation.cpp"
-    "${PMX_ROOT}/pmx_runtime_support.cpp")
+    "${ENGINE_ROOT}/debug/src/debug/log/log_level.cpp")
+include("${ENGINE_ROOT}/assets_system/tests/pmx/ConversionSources.cmake")
+enishi_add_pmx_conversion_sources(bone_layer_runtime)
 target_compile_features(bone_layer_runtime PUBLIC cxx_std_23)
 foreach(module debug renderer animation collider core component ecs platform sub_system skinning_system ik_system model_controller engine_types foundation assets_system)
     target_include_directories(bone_layer_runtime PUBLIC "${ENGINE_ROOT}/${module}/src")
@@ -57,7 +56,7 @@ if(MSVC)
     target_compile_options(bone_layer_tests PRIVATE /utf-8 /W4)
 endif()
 
-if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR OR ENISHI_COMMON_TESTS)
     enable_testing()
     add_test(NAME bone_layer_tests COMMAND bone_layer_tests)
 endif()
@@ -65,3 +64,6 @@ endif()
 target_sources(bone_layer_runtime PRIVATE
     "${ENGINE_ROOT}/renderer/src/renderer/common/upload/buffer_upload.cpp"
     "${ENGINE_ROOT}/renderer/src/renderer/common/upload/mesh_uniform_upload.cpp")
+
+include("${CMAKE_CURRENT_LIST_DIR}/../../../test_support/test_support.cmake")
+target_link_libraries(bone_layer_tests PRIVATE enishi_test_support)

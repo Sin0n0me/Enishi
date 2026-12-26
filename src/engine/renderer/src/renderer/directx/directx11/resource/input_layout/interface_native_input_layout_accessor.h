@@ -15,7 +15,7 @@ namespace enishi::renderer::directx {
 
         [[nodiscard]] virtual std::tuple<types::HandleId, NativeInputLayout&>
         make_native_input_layout(void) noexcept = 0;
-        [[nodiscard]] virtual void remove_native_input_layout(
+        virtual void remove_native_input_layout(
             const types::HandleId handle) noexcept = 0;
 
         [[nodiscard]] virtual foundation::Option<NativeInputLayout&> get_native_input_layout(

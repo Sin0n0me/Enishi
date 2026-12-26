@@ -20,7 +20,7 @@ namespace enishi::physics::bullet3 {
 
         [[nodiscard]] virtual std::tuple<types::HandleId, NativeRigidBody&>
         emplace_native_rigid_body(NativeRigidBody&& rigid_body) noexcept = 0;
-        [[nodiscard]] virtual void remove_native_rigid_body(
+        virtual void remove_native_rigid_body(
             const types::HandleId handle) noexcept = 0;
 
         [[nodiscard]] virtual foundation::Option<NativeRigidBody&> get_native_rigid_body(

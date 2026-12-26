@@ -7,11 +7,15 @@ namespace enishi::ui {
     SelectionUI::SelectionUI(std::shared_ptr<sub_system::IModelSelection> models,
         std::shared_ptr<types::ModelClickSettings> click_settings,
         std::shared_ptr<sub_system::IScriptEngine> scripts,
-        std::shared_ptr<sub_system::RenderSettings> render_settings)
+        std::shared_ptr<sub_system::RenderSettings> render_settings,
+        std::shared_ptr<bypass_shell::ShellMonitor> shell_monitor,
+        ShellLauncher launch_shell)
         : models(std::move(models))
         , click_settings(std::move(click_settings))
         , scripts(std::move(scripts))
-        , render_settings(std::move(render_settings)) {
+        , render_settings(std::move(render_settings))
+        , shell_monitor(std::move(shell_monitor))
+        , launch_shell(std::move(launch_shell)) {
     }
 
     bool SelectionUI::is_exit_requested(void) const {
@@ -20,7 +24,7 @@ namespace enishi::ui {
 
     void SelectionUI::update(sub_system::IUI& ui) {
         constexpr float ACTION_WIDTH = 240.0f;
-        constexpr float ACTION_HEIGHT = 220.0f;
+        constexpr float ACTION_HEIGHT = 260.0f;
         constexpr float SETTINGS_WIDTH = 560.0f;
         constexpr float SETTINGS_HEIGHT = 360.0f;
         constexpr float SCRIPT_WIDTH = 640.0f;
@@ -46,6 +50,25 @@ namespace enishi::ui {
     }
 
     void SelectionUI::draw_actions(sub_system::IUI& ui) {
+        if (this->shell_monitor != nullptr) {
+            const bool can_launch =
+                static_cast<bool>(this->launch_shell) && this->shell_monitor->is_listening();
+            ui.begin_disabled(!can_launch);
+            if (ui.button("シェルを起動") && can_launch) {
+                const auto result = this->launch_shell();
+                this->shell_error = result.has_value() ? std::string{} : result.error();
+            }
+            ui.end_disabled();
+            if (!this->shell_error.empty()) {
+                ui.text(this->shell_error);
+            }
+            if (!this->shell_monitor->is_listening()) {
+                ui.text("シェルの接続受付が開始されていません。");
+                if (!this->shell_monitor->last_error().empty()) {
+                    ui.text(this->shell_monitor->last_error());
+                }
+            }
+        }
         if (ui.button("モデルの切り替え")) {
             this->page = Page::Models;
         }

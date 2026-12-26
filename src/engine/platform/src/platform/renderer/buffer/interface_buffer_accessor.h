@@ -15,9 +15,9 @@ namespace enishi::platform {
         virtual ~IBufferAccessor(void) noexcept = default;
 
         [[nodiscard]] virtual std::tuple<types::HandleId, Buffer&> make_buffer(void) noexcept = 0;
-        [[nodiscard]] virtual void add_interface(
+        virtual void add_interface(
             const types::HandleId handle, const Buffer buffer_interface) noexcept = 0;
-        [[nodiscard]] virtual void remove_buffer(const types::HandleId handle) noexcept = 0;
+        virtual void remove_buffer(const types::HandleId handle) noexcept = 0;
         [[nodiscard]] virtual foundation::Option<Buffer&> get_buffer(
             const types::HandleId handle) noexcept = 0;
         [[nodiscard]] virtual foundation::Option<const Buffer&> get_bufer(

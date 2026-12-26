@@ -1,5 +1,6 @@
 #pragma once
 #include "animation_system.h"
+#include "model_event_error.h"
 #include "model_event_motion_config.h"
 #include <engine_types/input/model_click_settings.h>
 #include <string_view>
@@ -7,7 +8,6 @@
 #include <sub_system/physics/interface_physics_world.h>
 
 namespace enishi::core {
-    enum class ModelEventError { PlaybackFailed, PhysicsFailed, InvalidAction };
     struct ModelMotionEvent {
         std::string_view kind;
         std::optional<types::BoneIndex> bone;
@@ -34,10 +34,10 @@ namespace enishi::core {
             types::HandleId entity, const ModelMotionEvent& event);
 
       private:
+        const ModelEventMotionRule* select_rule(
+            const component::ModelComponent& model, const ModelMotionEvent& event) const;
         foundation::Result<bool, ModelEventError> apply_impulse(types::HandleId entity,
             const ModelMotionEvent& event,
             const ModelEventMotionRule& rule);
-        const ModelEventMotionRule* select_rule(
-            const component::ModelComponent& model, const ModelMotionEvent& event) const;
     };
 } // namespace enishi::core

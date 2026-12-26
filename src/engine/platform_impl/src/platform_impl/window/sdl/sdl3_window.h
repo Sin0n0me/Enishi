@@ -1,4 +1,5 @@
 #pragma once
+#include "sdl3_window_pointer.h"
 #include "../../input/sdl/sdl_input.h"
 #include <SDL3/SDL.h>
 #include <debug/playback/playback_control.h>
@@ -8,7 +9,6 @@
 #include <foundation/result/result.h>
 #include <functional>
 #include <memory>
-#include <optional>
 #include <platform/window/interface_window.h>
 #include <sub_system/ui/interface_ui.h>
 
@@ -27,17 +27,12 @@ namespace enishi::platform_impl {
         types::WindowSize size;
         types::WindowPosition position;
         bool is_closing;
-        std::optional<types::ScreenMousePosition> model_press;
-        types::WindowPosition drag_origin{};
-        glm::vec2 applied_drag_offset{0};
-        bool model_dragging = false;
-        bool model_drag_claimed = false;
-        std::function<bool(types::ClientMousePosition)> begin_model_drag;
-        std::function<void()> end_model_drag;
+        bool video_initialized = false;
+        bool events_initialized = false;
+        SDL3WindowPointer pointer;
         std::weak_ptr<sub_system::IUI> ui;
         std::shared_ptr<debug::PlaybackControl> debug_playback;
         std::function<void(const SDL_Event&)> ui_event_handler;
-        std::function<bool(types::ClientMousePosition)> interactive_hit_test;
 
         static SDL_WindowFlags get_flag_from_graphics_api(const types::GraphicsAPI graphics_api);
         static foundation::Option<platform::NativeWindowHandle> get_native_handle(
@@ -49,9 +44,12 @@ namespace enishi::platform_impl {
         explicit SDL3Window(const foundation::UTF8& window_name,
             const types::WindowSize& size,
             const platform::WindowSystem window_system,
-            const types::GraphicsAPI graphics_api);
+            const types::GraphicsAPI graphics_api,
+            SDL_WindowFlags extra_flags = 0);
 
         ~SDL3Window(void) noexcept;
+
+        [[nodiscard]] static foundation::Option<platform::WindowSystem> current_window_system();
 
         foundation::Option<SDL_Window*> get_window_handle(void) const;
         void set_debug_playback(std::shared_ptr<debug::PlaybackControl> playback);
@@ -84,9 +82,6 @@ namespace enishi::platform_impl {
         static SDL_HitTestResult SDLCALL hit_test_callback(
             SDL_Window* window, const SDL_Point* point, void* data);
         bool apply_shape_window(void);
-        bool handle_model_pointer(const SDL_Event& event, bool capture_mouse);
-        void update_model_drag(void);
-        void cancel_model_drag(void);
         void refresh_mouse_position(void);
     };
 } // namespace enishi::platform_impl

@@ -18,7 +18,7 @@ namespace enishi::physics::bullet3 {
 
         [[nodiscard]] virtual std::tuple<types::HandleId, NativeMotionState&>
         emplace_native_motion_state(NativeMotionState&& motion_state) noexcept = 0;
-        [[nodiscard]] virtual void remove_native_motion_state(
+        virtual void remove_native_motion_state(
             const types::HandleId handle) noexcept = 0;
 
         [[nodiscard]] virtual foundation::Option<NativeMotionState&> get_native_motion_state(
