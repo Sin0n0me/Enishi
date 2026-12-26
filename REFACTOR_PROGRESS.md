@@ -35,5 +35,7 @@ PMX-01（高・COMPLETED）：pmx/conversion に材質とテクスチャ取得�
 PMX-TEST-01（COMPLETED）：PMX と bone_layers が個別に列挙していた変換実装5件を assets_system/tests/pmx/ConversionSources.cmake に集約。Windows 全体再ビルドと ctest -R "pmx_tests|bone_layer_tests|physics_runtime_tests" が3/3成功（34.96秒）。
 GL-TEST-01（COMPLETED）：共通の WGL・CGL・EGL、診断、検査、描画リソースを renderer/tests/opengl/support に集約。crack → shadow → skinning のテスト間 import を解消。既存の起動パスとモデル専用設定を保持。Python 24ファイルの構文検査、Linux EGL コンテキスト6件と生成した GLSL の shadow・skinning・crack の実描画が成功。Windows DirectX 統合構成でも PMX-TEST-01 後の35/35成功（94.67秒）。
 GL-TEST-02（COMPLETED）：gl_resources.py でコンパイル、リンクと失敗ログを共通化。Transform Feedback の varying 指定順とフラグメント単独検査を維持。Linux Mesa EGL の3描画テストが再度成功。
-SHELL-02（中・IN_PROGRESS、SHELL-01 後）：連続フレームで毎回先頭を消すため後続バイトが繰り返し移動する。エラー時の未消費部分と分割受信の契約を保ち、1バッチ1回に集約する。比較用 probe.cpp と batch.cpp は TEMP/enishi-refactor-shell。Linux 統合ビルド 22455、単独 PMX・bone_layers 47341 が進行中。
-MSVC /O2?1??????1600???? + ???3????1500?????3??????791.99 ms ? 217.31 ms??????????????????? probe.exe ???????GRAPH-01 ??????MSVC /O2???????????262144??????????????3?????16????1334.36 ? 433.62 ms?4096????1020.33 ? 937.02 ms????????????????????????????
+SHELL-02（中・COMPLETED、d5182dc）：バッチごとに受信済み部分を1回削除。TEMP/enishi-refactor-shell の probe.exe は全分割位置、バイナリ、不正フレーム以降の残り、長さ境界で前後とも成功。MSVC /O2 の batch.exe（1バイト入力1600件と未完の3バイトを1500回）の3回中央値は791.99 → 217.31 ms。
+GRAPH-01（追加）：MSVC /O2、重複辺あり、総ノード262144で毎回全要素の順序を照合。3回中央値は16ノードで1334.36 → 433.62 ms、4096ノードで1020.33 → 937.02 ms。並行ビルド中の参考値。
+SHELL-03（中・COMPLETED）：MSVC /analyze:only の12翻訳単位中 ShellConnection::receive の既存 C6262 を解消。16 KiB のスタック配列からのコピーを廃止し、接続の pending に直接受信。受信した接続はバッファ容量を保持する。TEMP/enishi-refactor-shell の loop.exe で無入力、最大長の分割受信、後続フレーム、切断を前後とも確認。シェル2単位の再解析で警告なし。Windows 全体再ビルドと CTest 35/35成功（50.05秒）。Unix 専用 test_shell_relay.py を cmd で誤実行し printf が失敗。CI 指定の test_shell_terminal_windows.py で入出力、リサイズ、割り込み、終了が成功。
+VERIFY-01（継続）：Linux の PMX・bone_layers は共通化後も成功。WSL の全体ビルドは旧プロセス終了を確認し、セッション21879で再開。前回は実装と検証の進展あり、停滞0回。

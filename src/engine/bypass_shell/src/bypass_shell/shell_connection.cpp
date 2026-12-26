@@ -1,8 +1,8 @@
 #include "shell_connection.h"
 #include "protocol/shell_frame.h"
-#include <array>
 #include <mutex>
 #include <platform_impl/process/shell_socket.h>
+#include <span>
 #include <utility>
 
 namespace enishi::bypass_shell {
@@ -48,12 +48,15 @@ namespace enishi::bypass_shell {
         return this->impl->socket->send(*frame);
     }
     ShellResult<std::vector<ShellEvent>> ShellConnection::receive() {
-        std::array<char, MAX_PAYLOAD> buffer{};
-        const auto count = this->impl->socket->receive(buffer);
+        auto& pending = this->impl->pending;
+        const auto previous_size = pending.size();
+        // Keep the incomplete frame and receive up to one poll budget directly after it.
+        pending.resize(previous_size + MAX_PAYLOAD);
+        const auto count = this->impl->socket->receive(std::span(pending).subspan(previous_size));
+        pending.resize(previous_size + count.value_or(0));
         if (!count.has_value()) {
             return std::unexpected(count.error());
         }
-        this->impl->pending.append(buffer.data(), *count);
-        return protocol::consume_frames(this->impl->pending);
+        return protocol::consume_frames(pending);
     }
 } // namespace enishi::bypass_shell
