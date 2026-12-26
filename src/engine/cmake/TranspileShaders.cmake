@@ -2,7 +2,7 @@ include_guard(GLOBAL)
 
 function(enishi_transpile_shaders target_name source_directory output_directory backend)
     get_filename_component(repository "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../../.." ABSOLUTE)
-    set(shader_names vs_model ps_model vs_shadow_map ps_shadow_map vs_clear_wall ps_clear_wall vs_crack ps_crack)
+    include("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/shaders/ShaderNames.cmake")
     set(ENISHI_PRECOMPILED_SHADER_DIRECTORY "" CACHE PATH
         "Validated shader bundle from another host; must match the current shader sources")
     file(GLOB_RECURSE shader_includes CONFIGURE_DEPENDS "${source_directory}/common/*.hlsl")

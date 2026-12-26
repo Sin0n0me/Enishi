@@ -50,7 +50,7 @@ jobs:
           path: |
             build/ci-shaders/opengl
             build/ci-shaders/vulkan
-          key: portable-shaders-v1-${{ runner.os }}-${{ steps.shader-compiler.outputs.revision }}-${{ hashFiles('src/shader/hlsl/**', 'src/engine/cmake/TranspileShaders.cmake', '.github/shaders/**', 'tools/transpile_shader.py', '.github/workflows/unix.yml', 'uv.lock', '.python-version') }}
+          key: portable-shaders-v1-${{ runner.os }}-${{ steps.shader-compiler.outputs.revision }}-${{ hashFiles('src/shader/hlsl/**', 'src/engine/cmake/TranspileShaders.cmake', 'src/engine/cmake/shaders/**', '.github/shaders/**', 'tools/transpile_shader.py', '.github/workflows/unix.yml', 'uv.lock', '.python-version') }}
       - name: Install shader build tools
         if: steps.shader-cache.outputs.cache-hit != 'true'
         run: |
