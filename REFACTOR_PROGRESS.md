@@ -72,3 +72,5 @@ VERIFY-01 の再開先は Windows の TEMP/enishi-refactor-app-msvc-ninja と WS
 EVENT-01（中・COMPLETED、Windows 全体再ビルドと physics_runtime_tests・bone_layer_tests 2/2成功。クリックの除外、ハンドル欠落、キネマティックの除外、Bullet 適用を追加検証）：イベント・ECS の選択と、対象ボーンの剛体に対する物理適用を分離し、クリック時だけフィルターと結果表示を適用。
 
 INPUT-02（中・COMPLETED、MSVC Debug 全体35/35成功、105.47秒。TEMP/enishi-pointer-check でヒット対象外、UI取得時、ドラッグの開始・終了回数、フォーカス喪失、再押下、クリック抑止を確認。非表示ウィンドウでキャプチャ警告があり、OSによる取得成功は未確認。MSVC 解析と抽出ペアの clang-format 検査成功）：SDL3WindowPointer が押下・ドラッグ判定と通知を所有。ウィンドウと入力への参照はイベント処理中のみ借用。
+
+PHYSICS-03（中・COMPLETED、MSVC 再ビルドと physics_runtime_tests・bone_layer_tests 成功、該当翻訳単位の /analyze:only で診断0件）：sleeping_tests の MSVC C6262（22956バイト）に対応。大きな衝突ディスパッチャーを unique_ptr で確保し、ワールドとの破棄順を保持。

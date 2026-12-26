@@ -3,6 +3,7 @@
 #include <core/system/animation/model_event_impulse.h>
 #include <cstdlib>
 #include <iostream>
+#include <memory>
 #include <physics/bullet3/converter/bullet_converter.h>
 #include <physics/bullet3/motion_state/dynamic/mmd_dynamic_and_bone_merge_motion_state.h>
 #include <physics/bullet3/motion_state/kinematic/mmd_kinematic_motion_state.h>
@@ -58,10 +59,10 @@ namespace {
             wrapper.set_active(true);
             wrapper.reset_transform();
             btDefaultCollisionConfiguration collision;
-            btCollisionDispatcher dispatcher(&collision);
+            const auto dispatcher = std::make_unique<btCollisionDispatcher>(&collision);
             btDbvtBroadphase broadphase;
             btSequentialImpulseConstraintSolver solver;
-            btDiscreteDynamicsWorld world(&dispatcher, &broadphase, &solver, &collision);
+            btDiscreteDynamicsWorld world(dispatcher.get(), &broadphase, &solver, &collision);
             world.setGravity(btVector3(0, 0, 0));
             world.addRigidBody(body.get());
             for (int frame = 0; frame < SETTLE_FRAMES; ++frame) {
