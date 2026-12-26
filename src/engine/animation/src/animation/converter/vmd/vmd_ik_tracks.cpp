@@ -12,8 +12,8 @@ namespace enishi::animation::vmd {
             return foundation::Error(AnimationError::FailedConvert, "Bone resolver is missing");
         }
         std::unordered_map<types::BoneIndex, std::size_t> indices;
-        for (const auto frame_index : vmd::frame_order(source)) {
-            const auto& frame = source[frame_index];
+        for (const auto& key : vmd::frame_order(source)) {
+            const auto& frame = source[key.index];
             for (const auto& info : frame.ik_infos) {
                 const std::string name(std::begin(info.name),
                     std::find(std::begin(info.name), std::end(info.name), '\0'));

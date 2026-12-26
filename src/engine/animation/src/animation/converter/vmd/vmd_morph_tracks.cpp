@@ -10,8 +10,8 @@ namespace enishi::animation::vmd {
         const std::vector<assets_system::VMDMorphKeyFrame>& source,
         const assets_system::IMorphResolver* resolver) {
         std::unordered_map<types::MorphIndex, std::size_t> indices;
-        for (const auto frame_index : vmd::frame_order(source)) {
-            const auto& frame = source[frame_index];
+        for (const auto& key : vmd::frame_order(source)) {
+            const auto& frame = source[key.index];
             const std::string name(std::begin(frame.morph_name),
                 std::find(std::begin(frame.morph_name), std::end(frame.morph_name), '\0'));
             const auto decoded = foundation::sjis_to_utf8(name);

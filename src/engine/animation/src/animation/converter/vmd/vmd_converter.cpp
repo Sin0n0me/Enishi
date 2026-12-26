@@ -65,8 +65,8 @@ namespace enishi::animation {
             return foundation::Error(AnimationError::FailedConvert, "Bone resolver is missing");
         }
         std::unordered_map<types::BoneIndex, std::size_t> tracks;
-        for (const auto frame_index : vmd::frame_order(bone_key_frames)) {
-            const auto& frame = bone_key_frames[frame_index];
+        for (const auto& key : vmd::frame_order(bone_key_frames)) {
+            const auto& frame = bone_key_frames[key.index];
             const std::string name(std::begin(frame.bone_name),
                 std::find(std::begin(frame.bone_name), std::end(frame.bone_name), '\0'));
             const auto utf8 = foundation::sjis_to_utf8(name);
