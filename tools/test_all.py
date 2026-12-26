@@ -153,8 +153,14 @@ def standalone_commands(name: str, args: argparse.Namespace, prefixes: list[Path
     if name == "vrm":
         configure += [f"-DSTB_INCLUDE_DIR={args.engine_build / 'libs'}"]
     if name == "physics":
+        # Visual Studio adds the configuration directory. Ninja places the libraries
+        # in lib on Windows and in each Bullet target's build directory on Linux.
+        library_root = args.engine_build / "lib"
+        bullet_root = args.engine_build / "_deps" / "bullet3-build" / "src"
+        library_paths = [library_root / args.config, library_root]
+        library_paths.extend(bullet_root / target for target in ("BulletDynamics", "BulletCollision", "LinearMath"))
         configure += [f"-DBULLET_INCLUDE_DIR={args.engine_build / 'libs' / 'bullet3' / 'src'}",
-                      f"-DCMAKE_LIBRARY_PATH={args.engine_build / 'lib' / args.config}"]
+                      "-DCMAKE_LIBRARY_PATH=" + ";".join(map(str, library_paths))]
     configure += [f"-D{definition}" for definition in args.define] + OFFLINE
     return [("configure", configure),
             ("build", ["cmake", "--build", str(directory), "--config", args.config, "--parallel", str(args.jobs)]),
