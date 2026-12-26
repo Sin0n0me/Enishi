@@ -34,7 +34,8 @@ class Pattern:
         return f"{self.target_os}/{self.backend}/{self.compiler}/{self.config}"
 
 
-def build_commands(pattern: Pattern, root: Path, offline: bool) -> list[list[str]]:
+def build_commands(pattern: Pattern, root: Path, offline: bool, *, configuration: str,
+                   targets: list[str], native_options: list[str]) -> list[list[str]]:
     directory = pattern.directory(root)
     artifacts = directory / "artifacts"
     configure = ["cmake", "--preset", pattern.preset, "-B", str(directory / "build")]
@@ -46,12 +47,10 @@ def build_commands(pattern: Pattern, root: Path, offline: bool) -> list[list[str
         configure += ["-DFETCHCONTENT_FULLY_DISCONNECTED=ON",
                       "-DFETCHCONTENT_UPDATES_DISCONNECTED=ON",
                       "-DVCPKG_MANIFEST_INSTALL=OFF", "-DENISHI_CARGO_OFFLINE=ON"]
-    build_presets = json.loads(PRESETS.read_text(encoding="utf-8"))["buildPresets"]
-    settings = next(item for item in build_presets if item["name"] == pattern.preset)
-    build = ["cmake", "--build", str(directory / "build"), "--config", settings["configuration"],
-             "--target", *settings["targets"]]
-    if settings.get("nativeToolOptions"):
-        build += ["--", *settings["nativeToolOptions"]]
+    build = ["cmake", "--build", str(directory / "build"), "--config", configuration,
+             "--target", *targets]
+    if native_options:
+        build += ["--", *native_options]
     return [configure, build]
 
 
@@ -113,9 +112,10 @@ def main() -> int:
     if not args.dry_run and HOST_OS.get(platform.system()) != args.os:
         parser.error("The selected OS must match the host OS; use --dry-run to inspect another OS")
     root = args.output.resolve()
-    definitions = json.loads(PRESETS.read_text(encoding="utf-8"))["configurePresets"]
+    definitions = json.loads(PRESETS.read_text(encoding="utf-8"))
+    builds = {preset["name"]: preset for preset in definitions["buildPresets"]}
     patterns = []
-    for preset in definitions:
+    for preset in definitions["configurePresets"]:
         metadata = preset.get("vendor", {}).get("enishi/build/1.0")
         if metadata and metadata["os"] == args.os:
             patterns.append(Pattern(preset["name"], metadata["os"], metadata["backend"],
@@ -133,7 +133,9 @@ def main() -> int:
         environment["RUSTUP_AUTO_INSTALL"] = "0"
     results = []
     for pattern in patterns:
-        commands = build_commands(pattern, root, args.offline)
+        build = builds[pattern.preset]
+        commands = build_commands(pattern, root, args.offline, configuration=build["configuration"],
+                                  targets=build["targets"], native_options=build.get("nativeToolOptions", []))
         print(f"[{pattern.label()}]", flush=True)
         if args.dry_run:
             for command in commands:
