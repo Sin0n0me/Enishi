@@ -11,7 +11,7 @@
 | SHELL-01 | 高・COMPLETED | ESH1 のフレーム生成・解析を bypass_shell/protocol に移し、接続の寿命・排他・I/O は ShellConnection に残した。VS 2026 開発環境で Ninja と MSVC による単体プロジェクトの構成・ビルドが変更前後とも成功。生成したライブラリにリンクしたプローブでバイナリの完全一致、全分割位置、連続フレーム、不正ヘッダー・種別・長さ、0・上限・上限超過を確認。 |
 | GRAPH-01 | COMPLETED | foundation/algorithm/resolve_dependencies.cpp の重複辺検出で、既に構築中の隣接リストの末尾を利用。ノードごとの一時ハッシュ集合を除去。入力順で successor を追加する不変条件を明記。MSVC 19.52 Release、ICU 74.2 の foundation_runtime_tests が変更前後で成功。連続・非連続の重複辺を同時に含む回帰ケースでも成功。 |
 | MODULE-01 | COMPLETED | src/CMakeLists.txt のエンジン登録を一覧化し renderer の二重初期化要求を削除。cmake -P で旧・新の登録先10件と初回初期化順が一致。Windows 実プロジェクトの生成と enishi_engine.exe のリンクに成功。 |
-| WEB-01 | NOT_APPLICABLE（親リポジトリの JS/TS 移行） | git ls-files で js/jsx/ts/tsx/mjs/cjs/mts/cts および html/vue/svelte は0件。script/bridge は外部 Musubu クレートを使うネイティブ staticlib。親リポジトリには移行元の JS/TS モジュールがない。 |
+| WEB-01 | 対象外（ユーザー訂正） | WebAssembly・JavaScript・TypeScript の導入、移行、ブラウザ検証は今回の要件・完了条件から除外する。既存の Rust ブリッジは C++ に静的リンクするネイティブ実装として検証する。 |
 | VERIFY-01 | 高・VERIFYING | ビルド、適用対象のテスト・静的解析の基準と変更後の結果を比較する。Windows の Python 実行エイリアスは起動できず、Windows の py ランチャーも既定の Python を検出できなかった。今回の CI inventory は未実行。全体照合は各ドメインの監査後。 |
 
 BUILD-01 の比較には一時ディレクトリの言語非依存 CMake プロジェクトから enishi_compile_hlsl_shaders を呼び出し、前後の別ディレクトリで `cmake --build <dir> --target shaders` を実行した。実行ファイル・モデル表示の検証はこの比較に含まれない。
