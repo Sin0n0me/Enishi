@@ -20,6 +20,8 @@ add_executable(physics_runtime_tests physics_runtime_tests.cpp bullet_converter_
     rigid_body_impulse_tests.cpp
     impulse_playback_tests.cpp
     physics_object_tests.cpp
+    "${ENGINE_ROOT}/core/src/core/system/animation/model_event_impulse.cpp"
+    "${ENGINE_ROOT}/engine_types/src/engine_types/input/model_click_settings.cpp"
     "${ENGINE_ROOT}/animation/src/animation/morph/impulse_morph.cpp"
     "${ENGINE_ROOT}/core/src/core/system/physics/impulse_morph_application.cpp"
     "${ENGINE_ROOT}/core/src/core/system/physics/physics_system.cpp")

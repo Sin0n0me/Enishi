@@ -69,3 +69,4 @@ VMD-02（高・COMPLETED、Windows 35/35成功、90.10秒）：MSVC /O2 の5万�
 | 対象訂正 | WEB-01 53559eb |
 
 VERIFY-01 の再開先は Windows の TEMP/enishi-refactor-app-msvc-ninja と WSL の ~/.cache/enishi-refactor-validation/app。Windows は cmake --build 後に ctest --output-on-failure --no-tests=error -j 2 と check_test_inventory.py --config Debug --scope core。WSL は同様に Release で X11 が必要な crack_render_tests と opengl_shadow_tests のみ除外し、EGL は実行。Linux 1394 と MSVC /analyze:only 43604 の終了を確認し、VMD-02 以後の変更分を再検証する。前回区分は進展、停滞0回。
+EVENT-01（中・COMPLETED、Windows 全体再ビルドと physics_runtime_tests・bone_layer_tests 2/2成功。クリックの除外、ハンドル欠落、キネマティックの除外、Bullet 適用を追加検証）：イベント・ECS の選択と、対象ボーンの剛体に対する物理適用を分離し、クリック時だけフィルターと結果表示を適用。
