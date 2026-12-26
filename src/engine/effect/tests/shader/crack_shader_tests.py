@@ -4,10 +4,10 @@ from pathlib import Path
 import math
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "renderer/tests/skinning"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "renderer/tests/opengl/support"))
 from gl_test_checks import check
 from gl_test_context import gl, run_with_context
-from gl_shadow_tests import program, object_id, texture, framebuffer, bind_texture
+from gl_resources import program, object_id, texture, framebuffer, bind_texture
 
 U = c.c_uint
 I = c.c_int

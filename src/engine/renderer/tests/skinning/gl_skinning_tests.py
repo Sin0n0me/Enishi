@@ -7,6 +7,10 @@ from contextlib import contextmanager
 from pathlib import Path
 import math
 import struct
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "opengl/support"))
+from gl_resources import identity
 from gl_test_context import gl, run_with_context
 from gl_test_checks import check
 
@@ -47,10 +51,6 @@ def feedback_framebuffer():
         gl("glBindRenderbuffer", None, c.c_uint, c.c_uint)(GL_RENDERBUFFER, 0)
         gl("glDeleteRenderbuffers", None, c.c_int, c.POINTER(c.c_uint))(1, c.byref(color))
         gl("glDeleteFramebuffers", None, c.c_int, c.POINTER(c.c_uint))(1, c.byref(framebuffer))
-
-
-def identity():
-    return [float(row == column) for column in range(4) for row in range(4)]
 
 
 def rotation(angle):
@@ -172,5 +172,4 @@ def run_transform_feedback_tests(directory):
 
 
 if __name__ == "__main__":
-    import sys
     run_with_context(lambda: run_tests(Path(sys.argv[1])))
