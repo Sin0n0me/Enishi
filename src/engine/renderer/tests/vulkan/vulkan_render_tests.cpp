@@ -11,6 +11,7 @@
 #include <engine_types/renderer/uniform_buffer/bones.h>
 #include <engine_types/renderer/uniform_buffer/camera.h>
 #include <engine_types/renderer/uniform_buffer/material.h>
+#include <format>
 #include <fstream>
 #include <glm/gtc/matrix_transform.hpp>
 #include <imgui.h>
@@ -219,23 +220,56 @@ namespace {
     }
     void resize_test(renderer::vulkan::VulkanRenderer& renderer, SDL_Window* window) {
         constexpr int RESIZED_WIDTH = 320;
-        constexpr int MAXIMUM_FRAMES = 3;
-        require(SDL_SetWindowSize(window, RESIZED_WIDTH, HEIGHT), SDL_GetError());
-        SDL_PumpEvents();
-        const auto device = renderer.get_native_context();
-        for (int frame = 0; frame < MAXIMUM_FRAMES; ++frame) {
-            renderer.get_command_encoder()->setup_views();
-            success(device->end_frame());
+        constexpr Uint64 RESIZE_TIMEOUT_MS = 5000;
+        constexpr Uint32 POLL_INTERVAL_MS = 10;
+        if (!SDL_SetWindowSize(window, RESIZED_WIDTH, HEIGHT)) {
+            require(false, SDL_GetError());
         }
-        require(device->extent.width == RESIZED_WIDTH && device->extent.height == HEIGHT,
-            "Swapchain did not follow window resize");
+        const auto device = renderer.get_native_context();
+        int width = 0;
+        int height = 0;
+        int pixel_width = 0;
+        int pixel_height = 0;
+        const auto start = SDL_GetTicks();
+        // The window manager and Vulkan surface can observe the resize on different frames.
+        while (SDL_GetTicks() - start < RESIZE_TIMEOUT_MS) {
+            SDL_PumpEvents();
+            if (!SDL_GetWindowSize(window, &width, &height) ||
+                !SDL_GetWindowSizeInPixels(window, &pixel_width, &pixel_height)) {
+                require(false, SDL_GetError());
+            }
+            if (width == RESIZED_WIDTH && height == HEIGHT && pixel_width > 0 && pixel_height > 0) {
+                success(device->begin_frame({}));
+                const bool acquired_resized_frame =
+                    device->recording && device->extent.width == static_cast<Uint32>(pixel_width) &&
+                    device->extent.height == static_cast<Uint32>(pixel_height);
+                success(device->end_frame());
+                if (acquired_resized_frame) {
+                    return;
+                }
+            }
+            SDL_Delay(POLL_INTERVAL_MS);
+        }
+        const auto message = std::format(
+            "Resize timed out: requested {}x{}, window {}x{}, pixels {}x{}, swapchain {}x{}",
+            RESIZED_WIDTH,
+            HEIGHT,
+            width,
+            height,
+            pixel_width,
+            pixel_height,
+            device->extent.width,
+            device->extent.height);
+        require(false, message.c_str());
     }
 } // namespace
 int enishi::renderer::tests::run_vulkan_render_tests() {
     require(SDL_Init(SDL_INIT_VIDEO), SDL_GetError());
     const auto window = std::unique_ptr<SDL_Window, decltype(&SDL_DestroyWindow)>(
-        SDL_CreateWindow(
-            "Vulkan rendering validation", WIDTH, HEIGHT, SDL_WINDOW_VULKAN | SDL_WINDOW_HIDDEN),
+        SDL_CreateWindow("Vulkan rendering validation",
+            WIDTH,
+            HEIGHT,
+            SDL_WINDOW_VULKAN | SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE),
         SDL_DestroyWindow);
     require(window != nullptr, SDL_GetError());
     auto renderer = take(renderer::vulkan::VulkanRenderInitializer{}.init(window.get(), true));
