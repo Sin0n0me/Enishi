@@ -45,3 +45,4 @@ VMD-01（中・COMPLETED、Windows 全体ビルドと animation_runtime、pose�
 VMD-TEST-01（中・COMPLETED、49cfca3、Windows animation_runtime_tests 成功。4テストの前方宣言を対応ヘッダーに置換）：同一フレームのモーフと IK で後勝ち、重複排除、入力順の保持を検証。
 PHYSICS-01（中・COMPLETED、Windows 再リンク、physics_runtime_tests と bone_layer_tests の2/2成功。既存の C4458 は別対応）：PhysicsWorld の実装を1対1に戻し、ジョイントの付け外し条件とインパルスの検証・適用を専用関数に分離。既存 physics_runtime_tests の無効ハンドル、表示切替とインパルスで照合する。
 PHYSICS-02（中・COMPLETED、MSVC 再ビルドで C4458 消失、2/2成功）：地面の衝突フィルターの構築時に所有先と同名のローカル変数が隠蔽する C4458 を解消し、物理テストで動作確認。
+BUILD-02（中・COMPLETED、Windows 全体リンクと35/35成功、59.25秒）：定義がなく明示参照もない5翻訳単位を除外。ヘッダーは維持。アプリ全体のリンクと全テストで確認。
