@@ -7,6 +7,7 @@ from collections import deque
 import json
 import os
 from pathlib import Path
+import re
 import shlex
 import shutil
 import subprocess
@@ -230,7 +231,8 @@ def main() -> int:
                 results.append({"suite": name, "status": "failed", "stage": "engine-configure"})
                 continue
             target, pattern = INTEGRATED[name]
-            if not args.dry_run and target not in available:
+            # CMake target names can differ from the names selected by ctest -R.
+            if not args.dry_run and not any(re.search(pattern, test) for test in available):
                 status = "skipped" if name in ("opengl", "vulkan") else "failed"
                 results.append({"suite": name, "status": status, "reason": "Not registered in the active engine configuration"})
                 continue
